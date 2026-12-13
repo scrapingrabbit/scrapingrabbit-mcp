@@ -27,7 +27,7 @@ export function buildUrl(endpoint: Endpoint, args: Record<string, unknown>, base
  */
 export async function callEndpoint(endpoint: Endpoint, args: Record<string, unknown>, apiKey: string | undefined, baseUrl = DEFAULT_API_URL, maxChars = MAX_RESPONSE_CHARS): Promise<CallResult> {
   if (!apiKey) {
-    return { ok: false, text: "SCRAPINGRABBIT_API_KEY is not set. Create a free key (100 credits, no card) at https://scrapingrabbit.com/login and add it to this server's environment." };
+    return { ok: false, text: "SCRAPINGRABBIT_API_KEY is not set. Create a free key (1,000 credits, no card) at https://scrapingrabbit.com/login and add it to this server's environment." };
   }
   const url = buildUrl(endpoint, args, baseUrl);
 

@@ -17,7 +17,7 @@
       "environmentVariables": [
         {
           "name": "SCRAPINGRABBIT_API_KEY",
-          "description": "Your ScrapingRabbit API key (starts with sr_live_). New accounts get 100 free credits and a first key at https://scrapingrabbit.com/login",
+          "description": "Your ScrapingRabbit API key (starts with sr_live_). New accounts get 1,000 free credits and a first key at https://scrapingrabbit.com/login",
           "isRequired": true,
           "isSecret": true
         }
