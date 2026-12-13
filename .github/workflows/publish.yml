@@ -2,17 +2,18 @@ name: Publish to npm
 
 # Two ways in:
 # - Push a version tag (for example after `npm version patch`) and this publishes that commit.
-# - Every day at 01:00 UTC (after the website's scheduled release deploy at 00:10 UTC) it regenerates the tools from
-#   the live https://scrapingrabbit.com/openapi.json. If nothing changed it stops. If the API gained or changed
-#   endpoints it runs the tests, bumps the patch version (package.json and server.json), commits and tags that on
-#   main, publishes it to npm, then to the MCP Registry.
+# - Every day at 02:23 UTC (after the website's scheduled release deploy at 00:10 UTC) it regenerates the tools from
+#   the live https://scrapingrabbit.com/openapi.json and releases when the API changed: new endpoints are a minor
+#   bump, changed ones a patch (package.json and server.json). If an endpoint disappeared it publishes nothing and
+#   opens an issue instead (a removal breaks callers and needs a person). If the version on main never reached npm
+#   (a failed publish), it publishes that. After npm, the same version goes to the MCP Registry.
 # No npm token is stored: npm trusts this workflow through "trusted publishing" (OIDC), set once
 # on the package's Settings page on npmjs.com (repo scrapingrabbit/scrapingrabbit-mcp, workflow publish.yml).
 on:
   push:
     tags: ["v*"]
   schedule:
-    - cron: "0 1 * * *"
+    - cron: "23 2 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -25,8 +26,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write
     outputs:
       tag: ${{ steps.release.outputs.tag }}
+    env:
+      PACKAGE: scrapingrabbit-mcp
+      GENERATED: src/endpoints.generated.ts
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,13 +40,40 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npm run generate
       - id: release
-        name: Commit, tag and push when the API changed
+        name: Regenerate, then commit, tag and push when the API changed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          CURRENT=$(node -p "require('./package.json').version")
+          # Empty output or E404 means npm does not have it; any other output (a network error) is not a reason to publish.
+          SEEN=$(npm view "$PACKAGE@$CURRENT" version 2>&1 || true)
+          if [ -z "$SEEN" ] || grep -q E404 <<<"$SEEN"; then
+            echo "v$CURRENT is on main but not on npm (an earlier publish failed). Publishing it first."
+            echo "tag=v$CURRENT" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          npm run generate
           if git diff --quiet; then echo "The live spec matches the published tools. Nothing to release."; exit 0; fi
+
+          paths() { grep -o '"/[A-Za-z0-9/_.:-]*"' | sort -u; }
+          REMOVED=$(comm -23 <(git show "HEAD:$GENERATED" | paths) <(paths < "$GENERATED"))
+          ADDED=$(comm -13 <(git show "HEAD:$GENERATED" | paths) <(paths < "$GENERATED"))
+          if [ -n "$REMOVED" ]; then
+            TITLE="Not released: endpoints removed from the API spec"
+            if [ "$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq length)" = "0" ]; then
+              gh issue create --title "$TITLE" --body "$(printf 'The live spec no longer has these paths, which would delete tools callers may use:\n\n%s\n\nRelease by hand if this is intended (bump package.json and server.json, then push the tag).' "$REMOVED")"
+            fi
+            echo "Endpoints were removed; not publishing automatically."
+            exit 0
+          fi
+
+          npm run build
           npm test
-          VERSION=$(npm version patch --no-git-tag-version)
+          if [ -n "$ADDED" ]; then BUMP="minor"; else BUMP="patch"; fi
+          VERSION=$(npm version "$BUMP" --no-git-tag-version)
           # The registry entry carries the version twice (server and npm package); both must match package.json.
           node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync("server.json","utf8"));const v=process.argv[1];s.version=v;for(const p of s.packages??[])p.version=v;fs.writeFileSync("server.json",JSON.stringify(s,null,2)+"\n")' "${VERSION#v}"
           git config user.name "release-bot"
@@ -53,9 +85,9 @@ jobs:
 
   publish:
     needs: regenerate
-    # Runs for a pushed tag (regenerate is skipped then) or when regenerate made a new tag. A tag pushed by the
+    # Runs for a pushed tag (regenerate is skipped then) or when regenerate chose a tag. A tag pushed by the
     # workflow token does not start a new run, which is why publishing happens here and not on that push.
-    if: ${{ always() && (github.event_name == 'push' || needs.regenerate.outputs.tag != '') }}
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.regenerate.outputs.tag != '') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -84,7 +116,7 @@ jobs:
   # publishing to the registry by hand.
   registry:
     needs: [regenerate, publish]
-    if: ${{ always() && needs.publish.result == 'success' }}
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     uses: ./.github/workflows/publish-mcp.yml
     with:
       ref: ${{ needs.regenerate.outputs.tag || github.ref_name }}
