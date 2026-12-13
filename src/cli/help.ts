@@ -27,7 +27,7 @@ Examples:
   scrapingrabbit google_autocomplete --query "web scraping" --fields data
 
 Exit codes: 0 ok, 1 API or network error, 2 usage error.
-Get a free key (100 credits, no card) at https://scrapingrabbit.com/login
+Get a free key (1,000 credits, no card) at https://scrapingrabbit.com/login
 `;
 
 export function endpointHelp(endpoint: Endpoint): string {

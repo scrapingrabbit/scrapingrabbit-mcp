@@ -5,7 +5,7 @@ Give your AI agent web data: YouTube transcripts and comments, TikTok, Instagram
 - **46 tools**, generated from the API's own [OpenAPI file](https://scrapingrabbit.com/openapi.json), so they match the live API.
 - **Pay for results only.** A call is charged credits only when it returns data. Failed calls are free.
 - **Read-only.** Every tool only reads public data.
-- **Free to start.** A new account gets 100 credits and a first API key, no card needed.
+- **Free to start.** A new account gets 1,000 free credits and a first API key, no card needed.
 
 <a href="https://glama.ai/mcp/servers/pushkarsingh32/scrapingrabbit-mcp"><img width="380" height="200" src="https://glama.ai/mcp/servers/pushkarsingh32/scrapingrabbit-mcp/badges/card.svg" alt="scrapingrabbit-mcp MCP server on Glama" /></a>
 
