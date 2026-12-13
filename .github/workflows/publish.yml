@@ -1,21 +1,71 @@
 name: Publish to npm
 
-# Push a version tag (for example after `npm version patch`) and this publishes that commit.
+# Two ways in:
+# - Push a version tag (for example after `npm version patch`) and this publishes that commit.
+# - Every day at 01:00 UTC (after the website's scheduled release deploy at 00:10 UTC) it regenerates the tools from
+#   the live https://scrapingrabbit.com/openapi.json. If nothing changed it stops. If the API gained or changed
+#   endpoints it runs the tests, bumps the patch version (package.json and server.json), commits and tags that on
+#   main, publishes it to npm, then to the MCP Registry.
 # No npm token is stored: npm trusts this workflow through "trusted publishing" (OIDC), set once
 # on the package's Settings page on npmjs.com (repo scrapingrabbit/scrapingrabbit-mcp, workflow publish.yml).
 on:
   push:
     tags: ["v*"]
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
 
-permissions:
-  contents: read
-  id-token: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 jobs:
-  publish:
+  regenerate:
+    if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run generate
+      - id: release
+        name: Commit, tag and push when the API changed
+        run: |
+          if git diff --quiet; then echo "The live spec matches the published tools. Nothing to release."; exit 0; fi
+          npm test
+          VERSION=$(npm version patch --no-git-tag-version)
+          # The registry entry carries the version twice (server and npm package); both must match package.json.
+          node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync("server.json","utf8"));const v=process.argv[1];s.version=v;for(const p of s.packages??[])p.version=v;fs.writeFileSync("server.json",JSON.stringify(s,null,2)+"\n")' "${VERSION#v}"
+          git config user.name "release-bot"
+          git config user.email "release-bot@users.noreply.github.com"
+          git commit -am "${VERSION#v}: regenerate from the live spec (scheduled)"
+          git tag "$VERSION"
+          git push origin main "$VERSION"
+          echo "tag=$VERSION" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: regenerate
+    # Runs for a pushed tag (regenerate is skipped then) or when regenerate made a new tag. A tag pushed by the
+    # workflow token does not start a new run, which is why publishing happens here and not on that push.
+    if: ${{ always() && (github.event_name == 'push' || needs.regenerate.outputs.tag != '') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ needs.regenerate.outputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -23,9 +73,21 @@ jobs:
       - name: Tag must match package.json
         run: |
           PKG="v$(node -p "require('./package.json').version")"
-          if [ "$GITHUB_REF_NAME" != "$PKG" ]; then echo "Tag $GITHUB_REF_NAME does not match package.json $PKG"; exit 1; fi
+          if [ "$TAG" != "$PKG" ]; then echo "Tag $TAG does not match package.json $PKG"; exit 1; fi
       # npm ci runs `prepare`, which builds dist/. The committed src/endpoints.generated.ts is published as is,
-      # so a release always matches its tag (`npm run generate` stays a deliberate local step).
+      # so a release always matches its tag.
       - run: npm ci
       - run: npm test
       - run: npm publish --access public --ignore-scripts
+
+  # The registry checks that the npm version exists, so this waits for the npm publish. publish-mcp.yml stays for
+  # publishing to the registry by hand.
+  registry:
+    needs: [regenerate, publish]
+    if: ${{ always() && needs.publish.result == 'success' }}
+    uses: ./.github/workflows/publish-mcp.yml
+    with:
+      ref: ${{ needs.regenerate.outputs.tag || github.ref_name }}
+    permissions:
+      id-token: write
+      contents: read
