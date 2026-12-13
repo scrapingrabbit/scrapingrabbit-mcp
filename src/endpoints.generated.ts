@@ -59,8 +59,8 @@ export const endpoints: Endpoint[] = [
     "name": "amazon_product_search",
     "path": "/amazon/search",
     "title": "Amazon Product Search API",
-    "description": "Search Amazon and compare products by rating and price. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of results per search, about 16 products, from Amazon.com. The API takes page to read on (1 to 20). Prices and stock change often, and some listings show no price.",
-    "credits": 50,
+    "description": "Search Amazon and compare products by rating and price. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of results per search, about 16 products, from Amazon.com. The API takes page to read on (1 to 20). Prices and stock change often, and some listings show no price.",
+    "credits": 20,
     "params": [
       {
         "name": "query",
@@ -162,8 +162,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_ads_ads",
     "path": "/google/ads-transparency/ads",
     "title": "Google Ads Transparency Ads API",
-    "description": "Ads from the Google Ads Transparency Center for an advertiser or a domain, 40 per page: advertiser, creative id, format, first and last shown. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send advertiser_id or domain. Each page is one call, charged separately.",
-    "credits": 50,
+    "description": "Ads from the Google Ads Transparency Center for an advertiser or a domain, 40 per page: advertiser, creative id, format, first and last shown. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send advertiser_id or domain. Each page is one call, charged separately.",
+    "credits": 10,
     "params": [
       {
         "name": "advertiser_id",
@@ -206,8 +206,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_ads_advertisers",
     "path": "/google/ads-transparency/advertisers",
     "title": "Google Ads Transparency Advertisers API",
-    "description": "Advertisers in the Google Ads Transparency Center whose name matches a search: advertiser id, name, country and ad count. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ",
-    "credits": 50,
+    "description": "Advertisers in the Google Ads Transparency Center whose name matches a search: advertiser id, name, country and ad count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ",
+    "credits": 10,
     "params": [
       {
         "name": "query",
@@ -238,8 +238,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_finance",
     "path": "/google/finance",
     "title": "Google Finance API",
-    "description": "A Google Finance quote: price, change, previous close, after-hours price, key stats, company profile and price history, for stocks, indexes and currency pairs. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ",
-    "credits": 50,
+    "description": "A Google Finance quote: price, change, previous close, after-hours price, key stats, company profile and price history, for stocks, indexes and currency pairs. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ",
+    "credits": 20,
     "params": [
       {
         "name": "ticker",
@@ -261,8 +261,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_flights",
     "path": "/google/flights",
     "title": "Google Flights API",
-    "description": "Flights between two airports on a date: the best and other options with price, airlines, times, duration, stops and legs. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). At most 9 travellers in total.",
-    "credits": 50,
+    "description": "Flights between two airports on a date: the best and other options with price, airlines, times, duration, stops and legs. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). At most 9 travellers in total.",
+    "credits": 20,
     "params": [
       {
         "name": "departure_id",
@@ -361,8 +361,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_hotels",
     "path": "/google/hotels",
     "title": "Google Hotels API",
-    "description": "Hotels for a place and dates: name, price per night and total, rating, reviews, class, amenities and location, plus a next_page_token for more. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
-    "credits": 50,
+    "description": "Hotels for a place and dates: name, price per night and total, rating, reviews, class, amenities and location, plus a next_page_token for more. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
+    "credits": 20,
     "params": [
       {
         "name": "query",
@@ -454,8 +454,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_maps_business_search",
     "path": "/google/maps",
     "title": "Google Maps Search API",
-    "description": "Find local businesses with their ratings, phone numbers and websites. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each search returns one page of results, around 20 businesses. Phone numbers and websites appear only where the business published them.",
-    "credits": 50,
+    "description": "Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each search returns one page of results, around 20 businesses. Phone numbers and websites appear only where the business published them.",
+    "credits": 10,
     "params": [
       {
         "name": "query",
@@ -470,8 +470,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_maps_photos",
     "path": "/google/maps/photos",
     "title": "Google Maps Photos API",
-    "description": "Photos of a Google Maps place, 10 per page, with the full-size image link, plus a next_page_token for more. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send data_id or url. Each page is one call, charged separately.",
-    "credits": 50,
+    "description": "Photos of a Google Maps place, 10 per page, with the full-size image link, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send data_id or url. Each page is one call, charged separately.",
+    "credits": 10,
     "params": [
       {
         "name": "data_id",
@@ -507,8 +507,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_maps_place",
     "path": "/google/maps/place",
     "title": "Google Maps Place API",
-    "description": "One Google Maps place: name, data_id and place_id, rating and review count, category, address, coordinates, phone, website, opening hours, description and attributes. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send one of query (the place's name; the first Maps match is used), data_id or url.",
-    "credits": 50,
+    "description": "One Google Maps place: name, data_id and place_id, rating and review count, category, address, coordinates, phone, website, opening hours, description and attributes. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send one of query (the place's name; the first Maps match is used), data_id or url.",
+    "credits": 10,
     "params": [
       {
         "name": "query",
@@ -551,8 +551,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_maps_reviews",
     "path": "/google/maps/reviews",
     "title": "Google Maps Reviews API",
-    "description": "Reviews of a Google Maps place: rating, text, date, the reviewer and the owner's reply, plus a next_page_token for more. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send data_id or url. Each page is one call, charged separately.",
-    "credits": 50,
+    "description": "Reviews of a Google Maps place: rating, text, date, the reviewer and the owner's reply, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send data_id or url. Each page is one call, charged separately.",
+    "credits": 10,
     "params": [
       {
         "name": "data_id",
@@ -602,8 +602,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_news_search",
     "path": "/google/news",
     "title": "Google News API",
-    "description": "Get the latest headlines on any topic from Google News. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines come from Google News and link to the publisher's own page. Results change often, so the list can differ from one hour to the next.",
-    "credits": 50,
+    "description": "Get the latest headlines on any topic from Google News. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines come from Google News and link to the publisher's own page. Results change often, so the list can differ from one hour to the next.",
+    "credits": 10,
     "params": [
       {
         "name": "query",
@@ -618,8 +618,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_patent_details",
     "path": "/google/patents/details",
     "title": "Google Patent Details API",
-    "description": "One patent in full: title, abstract, claims, description, inventors, assignees, dates, PDF link, citations and the patents that cite it. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ",
-    "credits": 50,
+    "description": "One patent in full: title, abstract, claims, description, inventors, assignees, dates, PDF link, citations and the patents that cite it. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ",
+    "credits": 10,
     "params": [
       {
         "name": "patent_id",
@@ -641,8 +641,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_patents",
     "path": "/google/patents",
     "title": "Google Patents Search API",
-    "description": "Patents matching a search: patent id and link, title, snippet, dates, inventor, assignee and the total count. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
-    "credits": 50,
+    "description": "Patents matching a search: patent id and link, title, snippet, dates, inventor, assignee and the total count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
+    "credits": 10,
     "params": [
       {
         "name": "query",
@@ -762,8 +762,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_play_app",
     "path": "/google/play/app",
     "title": "Google Play App API",
-    "description": "A Google Play app's details: title, developer, description, rating, reviews, installs, price, version, updated date and screenshots. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ",
-    "credits": 50,
+    "description": "A Google Play app's details: title, developer, description, rating, reviews, installs, price, version, updated date and screenshots. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ",
+    "credits": 20,
     "params": [
       {
         "name": "app_id",
@@ -792,8 +792,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_play_reviews",
     "path": "/google/play/reviews",
     "title": "Google Play Reviews API",
-    "description": "Reviews of a Google Play app: rating, text, date, likes, app version and the developer's reply, plus a page_token for more. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
-    "credits": 50,
+    "description": "Reviews of a Google Play app: rating, text, date, likes, app version and the developer's reply, plus a page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
+    "credits": 10,
     "params": [
       {
         "name": "app_id",
@@ -850,8 +850,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_play_search",
     "path": "/google/play/search",
     "title": "Google Play Search API",
-    "description": "Google Play apps matching a search: app id, title, developer, icon, rating and price. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ",
-    "credits": 50,
+    "description": "Google Play apps matching a search: app id, title, developer, icon, rating and price. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ",
+    "credits": 20,
     "params": [
       {
         "name": "query",
@@ -894,8 +894,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_scholar_author",
     "path": "/google/scholar/author",
     "title": "Google Scholar Author API",
-    "description": "A Google Scholar author profile: name, affiliation, interests, the citation table (citations, h-index, i10-index) and their articles with citation counts. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
-    "credits": 50,
+    "description": "A Google Scholar author profile: name, affiliation, interests, the citation table (citations, h-index, i10-index) and their articles with citation counts. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
+    "credits": 10,
     "params": [
       {
         "name": "author_id",
@@ -938,8 +938,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_trends_autocomplete",
     "path": "/google/trends/autocomplete",
     "title": "Google Trends Autocomplete API",
-    "description": "The topics Google Trends suggests for a search: each with its topic id, title and type. Costs 50 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ",
-    "credits": 50,
+    "description": "The topics Google Trends suggests for a search: each with its topic id, title and type. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). ",
+    "credits": 10,
     "params": [
       {
         "name": "query",
@@ -961,8 +961,8 @@ export const endpoints: Endpoint[] = [
     "name": "google_trends_explorer",
     "path": "/google/trends",
     "title": "Google Trends API",
-    "description": "See how interest in a search term moved over the past year. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative on a 0 to 100 scale, where 100 is the term's own peak. They are not search counts. Very rare terms may have too little data to chart.",
-    "credits": 50,
+    "description": "See how interest in a search term moved over the past year. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative on a 0 to 100 scale, where 100 is the term's own peak. They are not search counts. Very rare terms may have too little data to chart.",
+    "credits": 10,
     "params": [
       {
         "name": "query",
