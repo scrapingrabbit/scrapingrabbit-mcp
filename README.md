@@ -2,7 +2,7 @@
 
 Give your AI agent web data: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Walmart, Google, App Store and SEO data, through the [ScrapingRabbit API](https://scrapingrabbit.com/docs). One tool per API endpoint, so an agent can pick the right one.
 
-- **144 tools** (version 0.4.0), generated from the API's own [OpenAPI file](https://scrapingrabbit.com/openapi.json), so they match the live API.
+- **144 tools** (version 0.4.1), generated from the API's own [OpenAPI file](https://scrapingrabbit.com/openapi.json), so they match the live API.
 - **Pay for results only.** A call is charged credits only when it returns data. Failed calls are free.
 - **Read-only.** Every tool only reads public data.
 - **Free to start.** A new account gets 1,000 free credits and a first API key, no card needed.
