@@ -13,6 +13,8 @@ Give your AI agent web data: YouTube transcripts and comments, TikTok, Instagram
 
 Sign in at [scrapingrabbit.com/login](https://scrapingrabbit.com/login). Your first key is created for you and shown once on the dashboard. Keys start with `sr_live_`.
 
+No browser? An agent can get a key by email code with two keyless calls (`POST https://api.scrapingrabbit.com/v1/signup`, then `/v1/signup/verify`): see [Sign-up for AI agents](https://scrapingrabbit.com/docs#agent-signup).
+
 ## Install
 
 Node 18 or newer. The server reads your key from the `SCRAPINGRABBIT_API_KEY` environment variable and never logs it.
