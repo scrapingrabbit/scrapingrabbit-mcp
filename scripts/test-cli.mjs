@@ -9,7 +9,8 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const KEY = "sr_live_clitestkey123";
+const KEY = "fake-cli-test-key";
+const WRONG_KEY = "fake-wrong-key"; // not real keys: the mock server only compares them
 const seen = [];
 const api = createServer((request, response) => {
   seen.push({ url: request.url, key: request.headers["x-api-key"] });
@@ -121,7 +122,7 @@ await test("no key anywhere is a usage error that says how to set one", async ()
   assert.match(result.stderr, /login/);
 });
 await test("credits calls /account/credits; --api-key overrides the env", async () => {
-  const result = await run(["credits", "--api-key", KEY], { env: { SCRAPINGRABBIT_API_KEY: "sr_live_wrong" } });
+  const result = await run(["credits", "--api-key", KEY], { env: { SCRAPINGRABBIT_API_KEY: WRONG_KEY } });
   assert.equal(result.code, 0, result.stderr);
   assert.equal(seen.at(-1).url, "/v1/account/credits");
   assert.equal(JSON.parse(result.stdout).data.credits, 42);
@@ -154,21 +155,21 @@ await test("login verifies the key, saves it with 0600 perms, and later calls us
 });
 await test("login refuses a key the API rejects and saves nothing", async () => {
   const other = mkdtempSync(join(tmpdir(), "sr-cli-"));
-  const result = await run(["login", "--api-key", "sr_live_badkey999"], { env: { HOME: other, XDG_CONFIG_HOME: join(other, ".config") } });
+  const result = await run(["login", "--api-key", "fake-bad-key"], { env: { HOME: other, XDG_CONFIG_HOME: join(other, ".config") } });
   assert.equal(result.code, 1);
   assert.ok(!existsSync(join(other, ".config", "scrapingrabbit", "config.json")));
-  assert.ok(!result.stderr.includes("sr_live_badkey999"));
+  assert.ok(!result.stderr.includes("fake-bad-key"));
   rmSync(other, { recursive: true, force: true });
 });
 await test("the key never appears in --verbose output or error output", async () => {
   const ok = await run(["domain_age_checker", "example.com", "--verbose"], withKey);
   assert.equal(ok.code, 0);
   assert.match(ok.stderr, /GET http:\/\/127\.0\.0\.1:4022\/v1\/seo\/domain-age\?domain=example\.com/);
-  const bad = await run(["domain_age_checker", "example.com", "--verbose", "--api-key", "sr_live_badkey999"]);
+  const bad = await run(["domain_age_checker", "example.com", "--verbose", "--api-key", "fake-bad-key"]);
   assert.equal(bad.code, 1);
   assert.match(bad.stderr, /INVALID_API_KEY/);
   for (const output of [ok.stdout, ok.stderr, bad.stdout, bad.stderr]) {
-    assert.ok(!output.includes(KEY) && !output.includes("sr_live_badkey999"), "key leaked");
+    assert.ok(!output.includes(KEY) && !output.includes("fake-bad-key"), "key leaked");
   }
 });
 
