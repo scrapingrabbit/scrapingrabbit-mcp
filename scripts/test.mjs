@@ -40,9 +40,11 @@ async function test(name, body) {
   }
 }
 
-const withKey = await connect({ SCRAPINGRABBIT_API_KEY: "sr_live_testkey", SCRAPINGRABBIT_API_URL: "http://127.0.0.1:4021/v1" });
+// Not a real key: the mock server above only checks that it is passed through.
+const FAKE_KEY = "fake-test-key";
+const withKey = await connect({ SCRAPINGRABBIT_API_KEY: FAKE_KEY, SCRAPINGRABBIT_API_URL: "http://127.0.0.1:4021/v1" });
 const withoutKey = await connect({ SCRAPINGRABBIT_API_KEY: "", SCRAPINGRABBIT_API_URL: "http://127.0.0.1:4021/v1" });
-const noNetwork = await connect({ SCRAPINGRABBIT_API_KEY: "sr_live_testkey", SCRAPINGRABBIT_API_URL: "http://127.0.0.1:1/v1" });
+const noNetwork = await connect({ SCRAPINGRABBIT_API_KEY: FAKE_KEY, SCRAPINGRABBIT_API_URL: "http://127.0.0.1:1/v1" });
 const text = (result) => result.content[0].text;
 
 await test("lists one tool per endpoint, all read-only, with credit costs in the description", async () => {
@@ -58,9 +60,9 @@ await test("a call sends the key in the header and the parameters in the query",
   const result = await withKey.callTool({ name: "youtube_transcript", arguments: { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" } });
   assert.ok(!result.isError);
   const call = seen.at(-1);
-  assert.equal(call.key, "sr_live_testkey");
+  assert.equal(call.key, FAKE_KEY);
   assert.ok(call.url.startsWith("/v1/youtube/transcript?url=https%3A%2F%2Fwww.youtube.com"), call.url);
-  assert.ok(!call.url.includes("sr_live_testkey"), "the key must never be in the URL");
+  assert.ok(!call.url.includes(FAKE_KEY), "the key must never be in the URL");
   assert.equal(JSON.parse(text(result)).success, true);
 });
 await test("a refusal from the API is an error that carries the code and says it was not charged", async () => {
