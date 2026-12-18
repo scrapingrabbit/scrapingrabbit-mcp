@@ -772,6 +772,57 @@ export const endpoints: Endpoint[] = [
     ]
   },
   {
+    "name": "forexfactory_calendar",
+    "path": "/forexfactory/calendar",
+    "title": "Forex Factory Calendar API",
+    "description": "Events from the Forex Factory calendar: date and time, currency and country, impact, actual, forecast and previous values (with revisions), how the actual compared with the forecast, and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). from and to are days, both included; the default is today and the next 6 days, and a range can span at most 31 days. All-day events (holidays) carry their market's morning, so in UTC a New Zealand or Australian holiday falls on the day before its local date: ask with that market's timezone for local dates. A range with no matching events answers an empty list.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "from",
+        "required": false,
+        "description": "First day as YYYY-MM-DD, in timezone. Defaults to today.",
+        "maxLength": 10,
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      {
+        "name": "to",
+        "required": false,
+        "description": "Last day as YYYY-MM-DD, in timezone. Defaults to 6 days after from.",
+        "maxLength": 10,
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      {
+        "name": "currency",
+        "required": false,
+        "description": "Only these currencies, comma separated: AUD, CAD, CHF, CNY, EUR, GBP, JPY, NZD, USD, ALL.",
+        "maxLength": 300,
+        "pattern": null
+      },
+      {
+        "name": "impact",
+        "required": false,
+        "description": "Only these impact levels, comma separated: high, medium, low, holiday.",
+        "maxLength": 300,
+        "pattern": null
+      },
+      {
+        "name": "query",
+        "required": false,
+        "description": "Only events whose title contains this text, like cpi.",
+        "maxLength": 100,
+        "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      },
+      {
+        "name": "timezone",
+        "required": false,
+        "description": "An IANA time zone name like America/New_York. Days and times use it. Defaults to UTC.",
+        "maxLength": 300,
+        "pattern": null
+      }
+    ]
+  },
+  {
     "name": "github_contributions",
     "path": "/github/contributions",
     "title": "GitHub Contributions API",
@@ -1856,6 +1907,57 @@ export const endpoints: Endpoint[] = [
     ]
   },
   {
+    "name": "investing_economic_calendar",
+    "path": "/investing/economic-calendar",
+    "title": "Investing.com Economic Calendar API",
+    "description": "Economic events from Investing.com's calendar: time, country and currency, event and category, importance, reference period, actual, forecast and previous values (with revisions), how the actual compared with the forecast, source and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). from and to are days, both included; the default is today and the next 6 days, and a range can span at most 31 days. Events come in time order; next_cursor is null on the last page. Each page is one call, charged separately. A range with no matching events answers an empty list.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "from",
+        "required": false,
+        "description": "First day (UTC) as YYYY-MM-DD. Defaults to today.",
+        "maxLength": 10,
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      {
+        "name": "to",
+        "required": false,
+        "description": "Last day (UTC) as YYYY-MM-DD. Defaults to 6 days after from.",
+        "maxLength": 10,
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      {
+        "name": "country",
+        "required": false,
+        "description": "Countries as two-letter codes, comma separated, like US,GB. EU, G7 and G20 work too.",
+        "maxLength": 300,
+        "pattern": null
+      },
+      {
+        "name": "importance",
+        "required": false,
+        "description": "Only these importance levels, comma separated: low, medium, high.",
+        "maxLength": 300,
+        "pattern": null
+      },
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Events per page, 1 to 500. Defaults to 100.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The next_cursor of the previous page, for the next page.",
+        "maxLength": 300,
+        "pattern": null
+      }
+    ]
+  },
+  {
     "name": "kleinanzeigen_search",
     "path": "/kleinanzeigen/search",
     "title": "Kleinanzeigen Search API",
@@ -2340,6 +2442,70 @@ export const endpoints: Endpoint[] = [
         "description": "Comma-separated fields to keep in each paper: paperId, title, year, abstract, venue, citationCount, referenceCount, openAccessPdf, externalIds, authors, url. Defaults to all.",
         "maxLength": 200,
         "pattern": "^\\s*(paperId|title|year|abstract|venue|citationCount|referenceCount|openAccessPdf|externalIds|authors|url)(\\s*,\\s*(paperId|title|year|abstract|venue|citationCount|referenceCount|openAccessPdf|externalIds|authors|url))*\\s*$"
+      }
+    ]
+  },
+  {
+    "name": "shopify_store",
+    "path": "/shopify/store",
+    "title": "Shopify Store Details API",
+    "description": "A Shopify store's details: name, description, domains, shop id, location, currency, product and collection counts, countries it ships to, theme, detected apps, logo and contact details (emails, phones, address, social profiles). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Parts the store would not give us this time are named in unavailable instead of failing the call. A site that is not a Shopify store is a 404, and a store that blocks us is a 502; neither is charged.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "store",
+        "required": true,
+        "description": "A Shopify store's domain like allbirds.com (a link to it works too). IP addresses and ports are refused.",
+        "maxLength": 300,
+        "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "shopify_store_report",
+    "path": "/shopify/store/report",
+    "title": "Shopify Store Report API",
+    "description": "Everything in the store details, plus the technologies the store uses, its SimilarWeb traffic, a catalog summary (price range and median, share on sale, top product types and vendors) and an estimated monthly revenue range with the inputs behind it. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The revenue range is a rough estimate (monthly visits x a 1-3% conversion rate x 1 to 1.5 times the median product price) and is marked low confidence. Parts the store would not give us this time are named in unavailable instead of failing the call. A site that is not a Shopify store is a 404, and a store that blocks us is a 502; neither is charged.",
+    "credits": 20,
+    "params": [
+      {
+        "name": "store",
+        "required": true,
+        "description": "A Shopify store's domain like allbirds.com (a link to it works too). IP addresses and ports are refused.",
+        "maxLength": 300,
+        "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "similarweb_similar_sites",
+    "path": "/similarweb/similar-sites",
+    "title": "Similar Sites API",
+    "description": "Websites similar to a domain, competitors and online shops included: each with similarity score, monthly visits, rank, category and description. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A repeat call within 3 days may be served from our cache. A site SimilarWeb has no data for is a 404, which is not charged.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "domain",
+        "required": true,
+        "description": "A website's domain like nytimes.com (a link works too). IP addresses and ports are refused.",
+        "maxLength": 300,
+        "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "similarweb_website",
+    "path": "/similarweb/website",
+    "title": "SimilarWeb Website Traffic API",
+    "description": "A website's traffic from SimilarWeb: monthly visits for the last 3 months with change, bounce rate, pages per visit, visit length, global, country and category rank, traffic sources, top countries, audience, search and social traffic, competitors, company, category and description. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Figures are SimilarWeb's monthly estimates (data_month); a repeat call within 3 days may be served from our cache. A site SimilarWeb has no data for is a 404, which is not charged.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "domain",
+        "required": true,
+        "description": "A website's domain like nytimes.com (a link works too). IP addresses and ports are refused.",
+        "maxLength": 300,
+        "pattern": null
       }
     ]
   },
@@ -2847,6 +3013,159 @@ export const endpoints: Endpoint[] = [
         "name": "limit",
         "required": false,
         "description": "How many posts, 1 to 100. Defaults to 20.",
+        "maxLength": null,
+        "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "vinted_search",
+    "path": "/vinted/search",
+    "title": "Vinted Search API",
+    "description": "Items for sale on Vinted for a search on one country site: title, link, price with and without the buyer fee, currency, brand, size, condition, favourites, images and seller, plus the total count and paging. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query, category_ids or brand_ids. Vinted shows at most 960 results per search; narrow it by price, brand or category to see others. Each page is one call, charged separately. Prices are in the country site's currency; total_price adds Vinted's buyer protection fee. No matches answers an empty list.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "query",
+        "required": false,
+        "description": "What to search for, up to 200 characters.",
+        "maxLength": 200,
+        "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      },
+      {
+        "name": "country",
+        "required": false,
+        "description": "The country site, like fr, de or gb (uk works too). Defaults to us.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "sort",
+        "required": false,
+        "description": "relevance, newest, price_low or price_high. Defaults to relevance.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "min_price",
+        "required": false,
+        "description": "Lowest price, like 10 or 12.50.",
+        "maxLength": 10,
+        "pattern": "^\\d{1,7}(\\.\\d{1,2})?$"
+      },
+      {
+        "name": "max_price",
+        "required": false,
+        "description": "Highest price, like 50.",
+        "maxLength": 10,
+        "pattern": "^\\d{1,7}(\\.\\d{1,2})?$"
+      },
+      {
+        "name": "condition",
+        "required": false,
+        "description": "Only these conditions, comma separated: new_with_tags, new_without_tags, very_good, good, satisfactory, not_fully_functional.",
+        "maxLength": 300,
+        "pattern": null
+      },
+      {
+        "name": "category_ids",
+        "required": false,
+        "description": "Only these categories: Vinted's numeric ids, up to 20, comma separated.",
+        "maxLength": 300,
+        "pattern": "^\\d{1,12}( ?, ?\\d{1,12}){0,19}$"
+      },
+      {
+        "name": "brand_ids",
+        "required": false,
+        "description": "Only these brands: Vinted's numeric ids, up to 20, comma separated.",
+        "maxLength": 300,
+        "pattern": "^\\d{1,12}( ?, ?\\d{1,12}){0,19}$"
+      },
+      {
+        "name": "size_ids",
+        "required": false,
+        "description": "Only these sizes: Vinted's numeric ids, up to 20, comma separated.",
+        "maxLength": 300,
+        "pattern": "^\\d{1,12}( ?, ?\\d{1,12}){0,19}$"
+      },
+      {
+        "name": "color_ids",
+        "required": false,
+        "description": "Only these colors: Vinted's numeric ids, up to 20, comma separated.",
+        "maxLength": 300,
+        "pattern": "^\\d{1,12}( ?, ?\\d{1,12}){0,19}$"
+      },
+      {
+        "name": "page",
+        "required": false,
+        "description": "Results page, 1 to 960. Defaults to 1.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Items per page, 1 to 96. Defaults to 48.",
+        "maxLength": null,
+        "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "vinted_seller",
+    "path": "/vinted/seller",
+    "title": "Vinted Seller API",
+    "description": "A Vinted member's profile: username, business flag, verification, rating and review counts, items for sale, sold and bought, followers, location, last activity, holiday mode, bundle discounts, about text and photo. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown member id is a 404, which is not charged.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "seller",
+        "required": true,
+        "description": "A Vinted member id like 149089468, or a profile link like https://www.vinted.fr/member/149089468-name.",
+        "maxLength": 300,
+        "pattern": null
+      },
+      {
+        "name": "country",
+        "required": false,
+        "description": "The country site to read from. Defaults to the profile link's site, or us for an id.",
+        "maxLength": null,
+        "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "vinted_seller_items",
+    "path": "/vinted/seller/items",
+    "title": "Vinted Seller Items API",
+    "description": "The items a Vinted member has for sale on one country site, with the same fields as search, plus the total count and paging. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Items are listed per country site; a seller with no items on the asked site gets an empty list with a note naming their country. Each page is one call, charged separately. Prices are in the country site's currency; total_price adds Vinted's buyer protection fee. An unknown member id is a 404, which is not charged.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "seller",
+        "required": true,
+        "description": "A Vinted member id like 149089468, or a profile link like https://www.vinted.fr/member/149089468-name.",
+        "maxLength": 300,
+        "pattern": null
+      },
+      {
+        "name": "country",
+        "required": false,
+        "description": "The country site to read from. Defaults to the profile link's site, or us for an id.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "page",
+        "required": false,
+        "description": "Results page, 1 to 1000. Defaults to 1.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Items per page, 1 to 96. Defaults to 48.",
         "maxLength": null,
         "pattern": null
       }
