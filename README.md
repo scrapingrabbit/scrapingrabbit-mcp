@@ -25,6 +25,14 @@ Node 18 or newer. The server reads your key from the `SCRAPINGRABBIT_API_KEY` en
 claude mcp add scrapingrabbit --env SCRAPINGRABBIT_API_KEY=sr_live_your_key -- npx -y scrapingrabbit-mcp
 ```
 
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/scrapingrabbit/scrapingrabbit-mcp
+```
+
+Gemini CLI asks for your API key once and keeps it in the system keychain. The extension pins the npm version of its release, so `gemini extensions update scrapingrabbit` moves you to the next one.
+
 ### Claude Desktop, Cursor, Windsurf and other clients
 
 Add this to the client's MCP config (for Claude Desktop, `claude_desktop_config.json`):
