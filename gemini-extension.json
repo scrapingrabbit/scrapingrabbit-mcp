@@ -1,0 +1,22 @@
+{
+  "name": "scrapingrabbit",
+  "version": "0.5.1",
+  "description": "ScrapingRabbit web data for Gemini CLI: 153 tools for YouTube transcripts and comments, Google Maps, TikTok, Instagram, X, Amazon, Walmart and SEO data, returned as structured JSON.",
+  "settings": [
+    {
+      "name": "ScrapingRabbit API key",
+      "description": "Your API key from scrapingrabbit.com (free key: 1,000 credits, no card).",
+      "envVar": "SCRAPINGRABBIT_API_KEY",
+      "sensitive": true
+    }
+  ],
+  "mcpServers": {
+    "scrapingrabbit": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "scrapingrabbit-mcp@0.5.1"
+      ]
+    }
+  }
+}

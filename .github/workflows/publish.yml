@@ -91,6 +91,8 @@ jobs:
           VERSION=$(npm version "$BUMP" --no-git-tag-version)
           # The registry entry carries the version twice (server and npm package); both must match package.json.
           node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync("server.json","utf8"));const v=process.argv[1];s.version=v;for(const p of s.packages??[])p.version=v;fs.writeFileSync("server.json",JSON.stringify(s,null,2)+"\n")' "${VERSION#v}"
+          # The Gemini CLI extension pins the same npm version, so an extension update installs the matching server.
+          node -e 'const fs=require("fs");const f="gemini-extension.json";const g=JSON.parse(fs.readFileSync(f,"utf8"));const v=process.argv[1];g.version=v;g.mcpServers.scrapingrabbit.args=["-y","scrapingrabbit-mcp@"+v];fs.writeFileSync(f,JSON.stringify(g,null,2)+"\n")' "${VERSION#v}"
           git config user.name "release-bot"
           git config user.email "release-bot@users.noreply.github.com"
           git commit -am "${VERSION#v}: regenerate from the live spec (scheduled)"
