@@ -1859,11 +1859,34 @@ export const endpoints: Endpoint[] = [
     ]
   },
   {
+    "name": "instagram_explore",
+    "path": "/instagram/explore",
+    "title": "Instagram Explore API",
+    "description": "The sections of Instagram's logged-out explore page: trending keywords with post counts and a featured reel, celebrity profiles and browse categories. Without a section, each section's first 12; with one, that section 12 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). What Instagram shows depends on where the visitor is; these come from our server's location. Each page is one call, charged separately.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "section",
+        "required": false,
+        "description": "One section to page through: trending_now, entertainment, celebrities, browse_categories, get_inspired, learn_something_new, shop_the_trends, trending_month.",
+        "maxLength": 19,
+        "pattern": "^([tT][rR][eE][nN][dD][iI][nN][gG]_[nN][oO][wW]|[eE][nN][tT][eE][rR][tT][aA][iI][nN][mM][eE][nN][tT]|[cC][eE][lL][eE][bB][rR][iI][tT][iI][eE][sS]|[bB][rR][oO][wW][sS][eE]_[cC][aA][tT][eE][gG][oO][rR][iI][eE][sS]|[gG][eE][tT]_[iI][nN][sS][pP][iI][rR][eE][dD]|[lL][eE][aA][rR][nN]_[sS][oO][mM][eE][tT][hH][iI][nN][gG]_[nN][eE][wW]|[sS][hH][oO][pP]_[tT][hH][eE]_[tT][rR][eE][nN][dD][sS]|[tT][rR][eE][nN][dD][iI][nN][gG]_[mM][oO][nN][tT][hH])$"
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "With section: the next_cursor from the previous page.",
+        "maxLength": 4,
+        "pattern": "^\\d{1,4}$"
+      }
+    ]
+  },
+  {
     "name": "instagram_highlight_viewer",
     "path": "/instagram/highlights",
     "title": "Instagram Highlights API",
-    "description": "Browse a profile's Instagram highlights and the stories inside them. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Photo and video links come from Instagram's own servers and may stop working after a while, so open them while you need them. A private account may show no highlights.",
-    "credits": 50,
+    "description": "Browse a profile's Instagram highlights and the stories inside them. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Photo and video links come from Instagram's own servers and may stop working after a while, so open them while you need them. A private account may show no highlights.",
+    "credits": 10,
     "params": [
       {
         "name": "username",
@@ -1878,8 +1901,8 @@ export const endpoints: Endpoint[] = [
     "name": "instagram_profile_viewer",
     "path": "/instagram/profile",
     "title": "Instagram Profile API",
-    "description": "View the public stats, bio and links of an Instagram profile. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public information is returned. Private accounts show their public header only. Counts are a snapshot and can differ slightly from the app.",
-    "credits": 50,
+    "description": "View the public stats, bio and links of an Instagram profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public information is returned. Private accounts show their public header only. Counts are a snapshot and can differ slightly from the app.",
+    "credits": 10,
     "params": [
       {
         "name": "username",
@@ -1894,8 +1917,8 @@ export const endpoints: Endpoint[] = [
     "name": "instagram_username_checker",
     "path": "/instagram/username/check",
     "title": "Instagram Username Availability API",
-    "description": "See if an Instagram username is free, or who has it. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public Instagram data at the time of the search. A name shown as available can still be blocked by Instagram at sign-up.",
-    "credits": 50,
+    "description": "See if an Instagram username is free, or who has it. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public Instagram data at the time of the search. A name shown as available can still be blocked by Instagram at sign-up.",
+    "credits": 10,
     "params": [
       {
         "name": "username",
@@ -2513,8 +2536,8 @@ export const endpoints: Endpoint[] = [
     "name": "snapchat_profile_viewer",
     "path": "/snapchat/profile",
     "title": "Snapchat Profile API",
-    "description": "See a public Snapchat profile without an account. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public profiles can be read. Private accounts show no data. Subscriber counts shown are the ones Snapchat publishes on the profile.",
-    "credits": 50,
+    "description": "See a public Snapchat profile without an account. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public profiles can be read. Private accounts show no data. Subscriber counts shown are the ones Snapchat publishes on the profile.",
+    "credits": 10,
     "params": [
       {
         "name": "username",
@@ -2808,11 +2831,195 @@ export const endpoints: Endpoint[] = [
     ]
   },
   {
+    "name": "threads_post",
+    "path": "/threads/post",
+    "title": "Threads Post API",
+    "description": "One Threads post with its text, time, counts, images, videos and link, plus the first page of replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page of replies; has_more_replies says whether there are more. A deleted or unknown post is a 404.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "A Threads post link: https://www.threads.com/@<user>/post/<code> (threads.net works too).",
+        "maxLength": 300,
+        "pattern": "^https:\\/\\/([wW][wW][wW]\\.)?[tT][hH][rR][eE][aA][dD][sS]\\.([cC][oO][mM]|[nN][eE][tT])\\/@[A-Za-z0-9._]{1,30}\\/post\\/[A-Za-z0-9_-]{5,20}([/?#]\\S*)?$"
+      }
+    ]
+  },
+  {
+    "name": "threads_posts",
+    "path": "/threads/posts",
+    "title": "Threads Posts API",
+    "description": "A public Threads profile and its latest posts (about 15) with text, time, likes, replies, reposts, quotes, images, videos and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Threads shows logged-out visitors only the latest ~15 posts, so there is no next page. A private account returns the profile with no posts.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "username",
+        "required": true,
+        "description": "A Threads username like zuck (a leading @ is fine), or a threads.com profile link.",
+        "maxLength": 200,
+        "pattern": "^(@?[A-Za-z0-9._]{1,30}|https:\\/\\/([wW][wW][wW]\\.)?[tT][hH][rR][eE][aA][dD][sS]\\.([cC][oO][mM]|[nN][eE][tT])\\/@?[A-Za-z0-9._]{1,30}([/?#]\\S*)?)$"
+      }
+    ]
+  },
+  {
+    "name": "threads_profile",
+    "path": "/threads/profile",
+    "title": "Threads Profile API",
+    "description": "A public Threads profile: name, bio, bio links, follower count, verified and private flags, and profile picture. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown account is a 404.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "username",
+        "required": true,
+        "description": "A Threads username like zuck (a leading @ is fine), or a threads.com profile link.",
+        "maxLength": 200,
+        "pattern": "^(@?[A-Za-z0-9._]{1,30}|https:\\/\\/([wW][wW][wW]\\.)?[tT][hH][rR][eE][aA][dD][sS]\\.([cC][oO][mM]|[nN][eE][tT])\\/@?[A-Za-z0-9._]{1,30}([/?#]\\S*)?)$"
+      }
+    ]
+  },
+  {
+    "name": "threads_search",
+    "path": "/threads/search",
+    "title": "Threads Search API",
+    "description": "Top Threads posts for a keyword, with author, text, time, counts and media. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Top results only: Threads gives logged-out visitors no recent tab and no next page.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "query",
+        "required": true,
+        "description": "Search words, up to 200 characters.",
+        "maxLength": 200,
+        "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      }
+    ]
+  },
+  {
+    "name": "tiktok_ads_advertisers",
+    "path": "/tiktok/ads/advertisers",
+    "title": "TikTok Ad Library Advertisers API",
+    "description": "Advertisers in TikTok's Ad Library whose name matches a search, with their advertiser ids. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). TikTok's Ad Library covers ads shown in the EU, EEA, UK, Switzerland, Turkey and Brazil only.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "query",
+        "required": true,
+        "description": "Search words, up to 100 characters.",
+        "maxLength": 100,
+        "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      },
+      {
+        "name": "region",
+        "required": false,
+        "description": "Ad Library region, a country code: AT, BE, BG, BR, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IS, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SI, SK, TR. Defaults to FR.",
+        "maxLength": 2,
+        "pattern": "^([aA][tT]|[bB][eE]|[bB][gG]|[bB][rR]|[cC][hH]|[cC][yY]|[cC][zZ]|[dD][eE]|[dD][kK]|[eE][eE]|[eE][sS]|[fF][iI]|[fF][rR]|[gG][bB]|[gG][rR]|[hH][rR]|[hH][uU]|[iI][eE]|[iI][sS]|[iI][tT]|[lL][iI]|[lL][tT]|[lL][uU]|[lL][vV]|[mM][tT]|[nN][lL]|[nN][oO]|[pP][lL]|[pP][tT]|[rR][oO]|[sS][eE]|[sS][iI]|[sS][kK]|[tT][rR])$"
+      }
+    ]
+  },
+  {
+    "name": "tiktok_collections",
+    "path": "/tiktok/collections",
+    "title": "TikTok Collections API",
+    "description": "A public TikTok account's public collections (saved-video folders) with name, video count, cover and link, 20 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. Each page is one call, charged separately.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "username",
+        "required": true,
+        "description": "A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username link.",
+        "maxLength": 200,
+        "pattern": "^(@?[A-Za-z0-9_.]{1,40}|https?:\\/\\/([A-Za-z0-9-]+\\.)*[tT][iI][kK][tT][oO][kK]\\.[cC][oO][mM]\\/@[A-Za-z0-9_.]{1,40}([/?#]\\S*)?)$"
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The next_cursor from the previous page. Defaults to 0 (the first page).",
+        "maxLength": null,
+        "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "tiktok_comment_replies",
+    "path": "/tiktok/comments/replies",
+    "title": "TikTok Comment Replies API",
+    "description": "Replies to one TikTok comment with text, time, likes and author, up to 50 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "video_id",
+        "required": true,
+        "description": "The numeric video id.",
+        "maxLength": 22,
+        "pattern": "^\\d{15,22}$"
+      },
+      {
+        "name": "comment_id",
+        "required": true,
+        "description": "The id of a comment from the comments endpoint.",
+        "maxLength": 22,
+        "pattern": "^\\d{15,22}$"
+      },
+      {
+        "name": "count",
+        "required": false,
+        "description": "Comments per page, 1 to 50. Defaults to 20.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The next_cursor from the previous page, 0 to 5000. Defaults to 0.",
+        "maxLength": null,
+        "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "tiktok_comments",
+    "path": "/tiktok/comments",
+    "title": "TikTok Comments API",
+    "description": "Comments on a TikTok video with text, time, likes, reply count, language and author, up to 50 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or video_id. For a photo post send video_id: its /photo/ link is refused. An unknown video, or one with comments turned off, answers an empty list. Each page is one call, charged separately.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "url",
+        "required": false,
+        "description": "A TikTok video link (tiktok.com/@user/video/<id>) or a short link (vm.tiktok.com/<code>).",
+        "maxLength": 500,
+        "pattern": "^https?:\\/\\/(([vV][mM]|[vV][tT])\\.[tT][iI][kK][tT][oO][kK]\\.[cC][oO][mM]\\/[A-Za-z0-9]{5,20}\\/?|([A-Za-z0-9-]+\\.)*[tT][iI][kK][tT][oO][kK]\\.[cC][oO][mM]\\/(t\\/[A-Za-z0-9]{5,20}\\/?|@[A-Za-z0-9_.-]{1,40}\\/video\\/\\d{15,22}|v\\/\\d{15,22}))([/?#]\\S*)?$"
+      },
+      {
+        "name": "video_id",
+        "required": false,
+        "description": "Instead of url: the numeric video id.",
+        "maxLength": 22,
+        "pattern": "^\\d{15,22}$"
+      },
+      {
+        "name": "count",
+        "required": false,
+        "description": "Comments per page, 1 to 50. Defaults to 20.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The next_cursor from the previous page, 0 to 5000. Defaults to 0.",
+        "maxLength": null,
+        "pattern": null
+      }
+    ]
+  },
+  {
     "name": "tiktok_engagement_rate_calculator",
     "path": "/tiktok/engagement",
     "title": "TikTok Engagement Rate API",
-    "description": "See an account's engagement rate from its recent videos. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The rate uses only the latest 10 videos, so a recent viral or flop video moves it a lot. Very large accounts often have a low rate by followers but a high rate by views, so read both numbers. Only public data is used.",
-    "credits": 50,
+    "description": "See an account's engagement rate from its recent videos. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The rate uses only the latest 10 videos, so a recent viral or flop video moves it a lot. Very large accounts often have a low rate by followers but a high rate by views, so read both numbers. Only public data is used.",
+    "credits": 10,
     "params": [
       {
         "name": "username",
@@ -2820,6 +3027,100 @@ export const endpoints: Endpoint[] = [
         "description": "TikTok username. Type a username with or without the @, or paste a profile link.",
         "maxLength": 300,
         "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "tiktok_hashtag",
+    "path": "/tiktok/hashtag",
+    "title": "TikTok Hashtag API",
+    "description": "A TikTok hashtag's video and view counts plus about 30 to 60 of its top videos, with stats, author and music. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Usually takes 15 to 30 seconds. An unknown hashtag is a 404. Runs a real browser on our side. When every browser is busy the answer is a 502 UPSTREAM_ERROR, which is not charged.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "hashtag",
+        "required": true,
+        "description": "A TikTok hashtag of 1 to 100 letters, digits or underscores (with or without #), or a tiktok.com/tag/<name> link.",
+        "maxLength": 300,
+        "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "tiktok_live",
+    "path": "/tiktok/live",
+    "title": "TikTok LIVE API",
+    "description": "Whether a TikTok account is live now, with its room id, title, start time and viewer counts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Stream links are not included. An unknown account is a 404.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "username",
+        "required": true,
+        "description": "A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username link.",
+        "maxLength": 200,
+        "pattern": "^(@?[A-Za-z0-9_.]{1,40}|https?:\\/\\/([A-Za-z0-9-]+\\.)*[tT][iI][kK][tT][oO][kK]\\.[cC][oO][mM]\\/@[A-Za-z0-9_.]{1,40}([/?#]\\S*)?)$"
+      }
+    ]
+  },
+  {
+    "name": "tiktok_playlists",
+    "path": "/tiktok/playlists",
+    "title": "TikTok Playlists API",
+    "description": "A public TikTok account's playlists with name, video count, cover and link, 20 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. Each page is one call, charged separately.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "username",
+        "required": true,
+        "description": "A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username link.",
+        "maxLength": 200,
+        "pattern": "^(@?[A-Za-z0-9_.]{1,40}|https?:\\/\\/([A-Za-z0-9-]+\\.)*[tT][iI][kK][tT][oO][kK]\\.[cC][oO][mM]\\/@[A-Za-z0-9_.]{1,40}([/?#]\\S*)?)$"
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The next_cursor from the previous page. Defaults to 0 (the first page).",
+        "maxLength": null,
+        "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "tiktok_profile_region",
+    "path": "/tiktok/profile/region",
+    "title": "TikTok Profile Region API",
+    "description": "The country a TikTok account posts from, read from its newest posts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). TikTok publishes no account region: this is the country the newest post was created in (up to 3 posts are tried). region can be null. A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "username",
+        "required": true,
+        "description": "A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username link.",
+        "maxLength": 200,
+        "pattern": "^(@?[A-Za-z0-9_.]{1,40}|https?:\\/\\/([A-Za-z0-9-]+\\.)*[tT][iI][kK][tT][oO][kK]\\.[cC][oO][mM]\\/@[A-Za-z0-9_.]{1,40}([/?#]\\S*)?)$"
+      }
+    ]
+  },
+  {
+    "name": "tiktok_profile_videos",
+    "path": "/tiktok/profile/videos",
+    "title": "TikTok Profile Videos API",
+    "description": "A public TikTok account's videos, newest first, 15 a page, with stats, hashtags, music and video details. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. Each page is one call, charged separately.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "username",
+        "required": true,
+        "description": "A TikTok username like khaby.lame (a leading @ is fine), or a tiktok.com/@username link.",
+        "maxLength": 200,
+        "pattern": "^(@?[A-Za-z0-9_.]{1,40}|https?:\\/\\/([A-Za-z0-9-]+\\.)*[tT][iI][kK][tT][oO][kK]\\.[cC][oO][mM]\\/@[A-Za-z0-9_.]{1,40}([/?#]\\S*)?)$"
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The next_cursor from the previous page.",
+        "maxLength": 800,
+        "pattern": "^\\d{13}(_\\d{1,25}(\\.\\d{1,25}){0,29})?$"
       }
     ]
   },
@@ -2827,8 +3128,8 @@ export const endpoints: Endpoint[] = [
     "name": "tiktok_profile_viewer",
     "path": "/tiktok/profile",
     "title": "TikTok Profile API",
-    "description": "View the public stats, bio and link of a TikTok profile. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public information is returned. Counts are a snapshot and can differ slightly from the app.",
-    "credits": 50,
+    "description": "View the public stats, bio and link of a TikTok profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public information is returned. Counts are a snapshot and can differ slightly from the app.",
+    "credits": 10,
     "params": [
       {
         "name": "username",
@@ -2840,11 +3141,43 @@ export const endpoints: Endpoint[] = [
     ]
   },
   {
+    "name": "tiktok_search_suggestions",
+    "path": "/tiktok/search/suggestions",
+    "title": "TikTok Search Suggestions API",
+    "description": "The search-box suggestions TikTok shows for a keyword. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
+    "credits": 10,
+    "params": [
+      {
+        "name": "query",
+        "required": true,
+        "description": "Search words, up to 100 characters.",
+        "maxLength": 100,
+        "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      }
+    ]
+  },
+  {
+    "name": "tiktok_search_users",
+    "path": "/tiktok/search/users",
+    "title": "TikTok User Search API",
+    "description": "The first 10 TikTok accounts for a search, with followers, likes, bio and verified status. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Logged-out TikTok shows only the first 10 accounts, so there is no next page. Runs a real browser on our side. When every browser is busy the answer is a 502 UPSTREAM_ERROR, which is not charged.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "query",
+        "required": true,
+        "description": "Search words, up to 100 characters.",
+        "maxLength": 100,
+        "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      }
+    ]
+  },
+  {
     "name": "tiktok_transcript",
     "path": "/tiktok/transcript",
     "title": "TikTok Transcript API",
-    "description": "Get the spoken words of any TikTok video as text. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when TikTok has captions for the video. Videos with no speech or no captions return nothing. Auto-generated captions can contain mistakes. Photo posts and private videos have no transcript.",
-    "credits": 50,
+    "description": "Get the spoken words of any TikTok video as text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when TikTok has captions for the video. Videos with no speech or no captions return nothing. Auto-generated captions can contain mistakes. Photo posts and private videos have no transcript.",
+    "credits": 10,
     "params": [
       {
         "name": "url",
@@ -2859,8 +3192,8 @@ export const endpoints: Endpoint[] = [
     "name": "tiktok_username_checker",
     "path": "/tiktok/username/check",
     "title": "TikTok Username Availability API",
-    "description": "See if a TikTok username is free, or who has it. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public TikTok data at the time of the search. A name shown as available can still be blocked by TikTok at sign-up.",
-    "credits": 50,
+    "description": "See if a TikTok username is free, or who has it. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public TikTok data at the time of the search. A name shown as available can still be blocked by TikTok at sign-up.",
+    "credits": 10,
     "params": [
       {
         "name": "username",
@@ -3325,8 +3658,8 @@ export const endpoints: Endpoint[] = [
     "name": "x_video_transcript",
     "path": "/twitter/transcript",
     "title": "X Video Transcript API",
-    "description": "Get the spoken words of any X video as text. Costs 50 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when X has captions for the video. Many videos have none. Auto-generated captions can contain mistakes. Posts without a video, and private accounts, have no transcript.",
-    "credits": 50,
+    "description": "Get the spoken words of any X video as text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when X has captions for the video. Many videos have none. Auto-generated captions can contain mistakes. Posts without a video, and private accounts, have no transcript.",
+    "credits": 10,
     "params": [
       {
         "name": "url",
@@ -3396,6 +3729,89 @@ export const endpoints: Endpoint[] = [
         "description": "Search words, up to 100 characters.",
         "maxLength": 100,
         "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      }
+    ]
+  },
+  {
+    "name": "yelp_business",
+    "path": "/yelp/business",
+    "title": "Yelp Business API",
+    "description": "A Yelp business's details: rating, review count, price range, categories, address, phone, website, open now and opening hours. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown business is a 404.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "A Yelp business link like https://www.yelp.com/biz/joes-pizza-new-york-148, or just its alias (joes-pizza-new-york-148).",
+        "maxLength": 300,
+        "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "yelp_reviews",
+    "path": "/yelp/reviews",
+    "title": "Yelp Reviews API",
+    "description": "Reviews of a Yelp business, 20 a page, with rating, text, date, language, reviewer stats and photos. Sort them or filter by a keyword. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A business with no reviews answers an empty list. Each page is one call, charged separately.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "A Yelp business link like https://www.yelp.com/biz/joes-pizza-new-york-148, or just its alias (joes-pizza-new-york-148).",
+        "maxLength": 300,
+        "pattern": null
+      },
+      {
+        "name": "sort",
+        "required": false,
+        "description": "Order of the reviews. Defaults to relevance.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "page",
+        "required": false,
+        "description": "Results page, 1 to 250. Defaults to 1.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "query",
+        "required": false,
+        "description": "Only reviews that mention these words, up to 100 characters.",
+        "maxLength": 100,
+        "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      }
+    ]
+  },
+  {
+    "name": "yelp_search",
+    "path": "/yelp/search",
+    "title": "Yelp Search API",
+    "description": "Yelp businesses for a search and location: name, rating, review count, price range, categories, address, neighbourhoods and photo. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of up to 25 businesses; there is no next page.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "query",
+        "required": true,
+        "description": "Search words, up to 100 characters.",
+        "maxLength": 100,
+        "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      },
+      {
+        "name": "location",
+        "required": true,
+        "description": "A city, address or postcode, up to 100 characters.",
+        "maxLength": 100,
+        "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      },
+      {
+        "name": "limit",
+        "required": false,
+        "description": "How many businesses, 1 to 25. Defaults to 25.",
+        "maxLength": null,
+        "pattern": null
       }
     ]
   },
