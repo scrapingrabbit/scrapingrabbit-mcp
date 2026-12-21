@@ -704,7 +704,7 @@ export const endpoints: Endpoint[] = [
     "name": "creator_emails",
     "path": "/social-profiles/emails",
     "title": "Creator Emails API",
-    "description": "Public contact emails for a creator, found from a handle: the profile's own text and links, the link-in-bio pages it points to and the homepages of the websites linked there, each email with the place it came from. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The search has a 25 second budget. When it runs out after the profile loaded, you get the emails found so far with a warning and partial: true; a profile that does not load in time returns 504. An empty emails list is a normal answer (many creators publish none) and is still charged 10 credits. pages_checked counts the link-in-bio pages and websites that were read. Twitter reads need a scraper account on our side and can answer 503 when none is available; that answer is never charged.",
+    "description": "Public contact emails for a creator, found from a handle: the profile's own text and links, the link-in-bio pages it points to and the homepages of the websites linked there, each email with the place it came from. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The search has a 25 second budget. When it runs out after the profile loaded, you get the emails found so far with a warning and partial: true; a profile that does not load in time is a 502 UPSTREAM_ERROR, which is not charged. An empty emails list is a normal answer (many creators publish none) and is still charged 10 credits. pages_checked counts the link-in-bio pages and websites that were read. Twitter reads need a scraper account on our side, so the answer can be a 502 UPSTREAM_ERROR when none is available; that answer is never charged.",
     "credits": 10,
     "params": [
       {
@@ -1802,7 +1802,7 @@ export const endpoints: Endpoint[] = [
     "name": "home_depot_search",
     "path": "/homedepot/search",
     "title": "Home Depot Search API",
-    "description": "Products on homedepot.com for a search: title, brand, model, price and original price, rating, review count, department, badges, image and link. 24 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Some searches open a Home Depot category page instead of a results page (type is category in the answer). Category pages have 12 products a page (page_size in the answer); a department page that lists its own products has page 1 only, and page 2 or later is a 400. Home Depot answers only on US residential exits, which is why this costs the proxied tier.",
+    "description": "Products on homedepot.com for a search: title, brand, model, price and original price, rating, review count, department, badges, image and link. 24 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Some searches open a Home Depot category page instead of a results page (type is category in the answer). Category pages have 12 products a page (page_size in the answer); a department page that lists its own products has page 1 only, and page 2 or later is a 502 UPSTREAM_ERROR, which is not charged. Home Depot answers only on US residential exits, which is why this costs the proxied tier.",
     "credits": 10,
     "params": [
       {
@@ -2366,7 +2366,7 @@ export const endpoints: Endpoint[] = [
     "name": "scholar_papers_author",
     "path": "/scholar/papers/author",
     "title": "Researcher Profile API",
-    "description": "A researcher's profile: name, affiliations, paper and citation counts, h-index, ORCID and other ids, and their most cited papers. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). An author that cannot be found returns 404 and is not charged. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over either you get 429, which is not charged.",
+    "description": "A researcher's profile: name, affiliations, paper and citation counts, h-index, ORCID and other ids, and their most cited papers. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). An author that cannot be found returns 404 and is not charged. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over the backend's limit the answer is a 502 UPSTREAM_ERROR, over the gateway's a 429 RATE_LIMITED; neither is charged.",
     "credits": 10,
     "params": [
       {
@@ -2389,7 +2389,7 @@ export const endpoints: Endpoint[] = [
     "name": "scholar_papers_author_search",
     "path": "/scholar/papers/author/search",
     "title": "Researcher Search API",
-    "description": "Find researchers by name: matching author profiles with their id, affiliations, paper and citation counts and h-index. Use the id with Researcher Profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). Returns one page only: there is no offset, so next is always null. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over either you get 429, which is not charged.",
+    "description": "Find researchers by name: matching author profiles with their id, affiliations, paper and citation counts and h-index. Use the id with Researcher Profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). Returns one page only: there is no offset, so next is always null. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over the backend's limit the answer is a 502 UPSTREAM_ERROR, over the gateway's a 429 RATE_LIMITED; neither is charged.",
     "credits": 10,
     "params": [
       {
@@ -2412,7 +2412,7 @@ export const endpoints: Endpoint[] = [
     "name": "scholar_papers_paper",
     "path": "/scholar/papers/paper",
     "title": "Research Paper Details API",
-    "description": "One paper in full: title, year, abstract, venue, citation count, open-access PDF link, DOI and other ids, authors, and up to 25 of the papers it cites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). A paper that cannot be found returns 404 and is not charged. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over either you get 429, which is not charged.",
+    "description": "One paper in full: title, year, abstract, venue, citation count, open-access PDF link, DOI and other ids, authors, and up to 25 of the papers it cites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). A paper that cannot be found returns 404 and is not charged. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over the backend's limit the answer is a 502 UPSTREAM_ERROR, over the gateway's a 429 RATE_LIMITED; neither is charged.",
     "credits": 10,
     "params": [
       {
@@ -2428,7 +2428,7 @@ export const endpoints: Endpoint[] = [
     "name": "scholar_papers_search",
     "path": "/scholar/papers/search",
     "title": "Research Paper Search API",
-    "description": "Search scholarly papers by keywords: title, year, abstract, venue, citation and reference counts, open-access PDF link, DOI and other ids, and authors. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). Each page is one call, charged separately. total is the number of matches, and next is the offset of the following page (null on the last one). The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over either you get 429, which is not charged.",
+    "description": "Search scholarly papers by keywords: title, year, abstract, venue, citation and reference counts, open-access PDF link, DOI and other ids, and authors. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). Each page is one call, charged separately. total is the number of matches, and next is the offset of the following page (null on the last one). The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over the backend's limit the answer is a 502 UPSTREAM_ERROR, over the gateway's a 429 RATE_LIMITED; neither is charged.",
     "credits": 10,
     "params": [
       {
@@ -2914,6 +2914,43 @@ export const endpoints: Endpoint[] = [
         "description": "Ad Library region, a country code: AT, BE, BG, BR, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IS, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SI, SK, TR. Defaults to FR.",
         "maxLength": 2,
         "pattern": "^([aA][tT]|[bB][eE]|[bB][gG]|[bB][rR]|[cC][hH]|[cC][yY]|[cC][zZ]|[dD][eE]|[dD][kK]|[eE][eE]|[eE][sS]|[fF][iI]|[fF][rR]|[gG][bB]|[gG][rR]|[hH][rR]|[hH][uU]|[iI][eE]|[iI][sS]|[iI][tT]|[lL][iI]|[lL][tT]|[lL][uU]|[lL][vV]|[mM][tT]|[nN][lL]|[nN][oO]|[pP][lL]|[pP][tT]|[rR][oO]|[sS][eE]|[sS][iI]|[sS][kK]|[tT][rR])$"
+      }
+    ]
+  },
+  {
+    "name": "tiktok_ads_search",
+    "path": "/tiktok/ads/search",
+    "title": "TikTok Ad Library Search API",
+    "description": "Ads from TikTok's Ad Library matching a keyword or advertiser, newest shown first, 12 a page, with advertiser, caption, first and last shown dates, reach, videos and images. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Leave query out for every ad in the region. The first call in a while can take up to about a minute (it opens a new Ad Library session); later ones take about 3 seconds. TikTok's Ad Library covers ads shown in the EU, EEA, UK, Switzerland, Turkey and Brazil only. Runs a real browser on our side. When every browser is busy the answer is a 502 UPSTREAM_ERROR, which is not charged. Each page is one call, charged separately.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "query",
+        "required": false,
+        "description": "Search words, up to 100 characters.",
+        "maxLength": 100,
+        "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      },
+      {
+        "name": "region",
+        "required": false,
+        "description": "Ad Library region, a country code: AT, BE, BG, BR, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IS, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SI, SK, TR. Defaults to FR.",
+        "maxLength": 2,
+        "pattern": "^([aA][tT]|[bB][eE]|[bB][gG]|[bB][rR]|[cC][hH]|[cC][yY]|[cC][zZ]|[dD][eE]|[dD][kK]|[eE][eE]|[eE][sS]|[fF][iI]|[fF][rR]|[gG][bB]|[gG][rR]|[hH][rR]|[hH][uU]|[iI][eE]|[iI][sS]|[iI][tT]|[lL][iI]|[lL][tT]|[lL][uU]|[lL][vV]|[mM][tT]|[nN][lL]|[nN][oO]|[pP][lL]|[pP][tT]|[rR][oO]|[sS][eE]|[sS][iI]|[sS][kK]|[tT][rR])$"
+      },
+      {
+        "name": "days",
+        "required": false,
+        "description": "Ads shown in the last 1 to 365 days. Defaults to 30.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The next_cursor from the previous page. It contains + and /, so URL-encode it.",
+        "maxLength": 402,
+        "pattern": "^[A-Za-z0-9+/]{8,400}={0,2}$"
       }
     ]
   },

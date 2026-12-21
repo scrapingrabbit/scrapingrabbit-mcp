@@ -1,6 +1,6 @@
 {
   "name": "scrapingrabbit",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "ScrapingRabbit web data for Gemini CLI: 170+ tools for YouTube transcripts and comments, Google Maps, TikTok, Instagram, X, Amazon, Walmart and SEO data, returned as structured JSON.",
   "settings": [
     {
@@ -15,7 +15,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "scrapingrabbit-mcp@0.6.0"
+        "scrapingrabbit-mcp@0.7.0"
       ]
     }
   }
