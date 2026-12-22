@@ -113,7 +113,9 @@ await test(".mcp.json (read by Claude Code and directories) and mcp.json (Cursor
   const { name } = JSON.parse(readFileSync("package.json", "utf8"));
   assert.deepEqual(configs[0].mcpServers.scrapingrabbit, {
     command: "npx",
-    args: ["-y", name],
+    // Inside this repo npx takes the bare name, and the version in package.json, to mean this folder. A fresh clone then
+    // fails with exit 127, and a built one runs its own code with the user's key. A tag always comes from npm.
+    args: ["-y", `${name}@latest`],
     env: { SCRAPINGRABBIT_API_KEY: "${SCRAPINGRABBIT_API_KEY}" },
   });
 });

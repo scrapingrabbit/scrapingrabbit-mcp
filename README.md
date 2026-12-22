@@ -110,6 +110,8 @@ npm run build
 npm test           # end-to-end: runs the server over stdio and the CLI as a process, both against a fake API
 ```
 
+Inside a clone of this repo, `npx scrapingrabbit-mcp` means the clone itself, not the npm package. The repo's `.mcp.json` uses `scrapingrabbit-mcp@latest` so that it always starts the published server.
+
 ## License
 
 MIT
