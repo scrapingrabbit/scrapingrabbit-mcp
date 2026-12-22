@@ -1,7 +1,7 @@
 {
   "name": "scrapingrabbit",
   "version": "0.1.0",
-  "description": "Web data for AI agents: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Walmart, Google and SEO data through one API key. Read-only. Calls are charged only when they return data, and a new account gets 1,000 free credits.",
+  "description": "Web data for AI agents: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Walmart, Google and SEO data through one API key. Read-only. You pay only for successful calls. A new account gets 1,000 free credits.",
   "author": {
     "name": "ScrapingRabbit"
   },
