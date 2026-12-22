@@ -4,7 +4,7 @@
 // it at a fake API on a local port. Checks the tool list, that the key goes in the header (never the URL), that the
 // parameters reach the API, and that the three failure shapes (no key, API refusal, network down) come back as errors.
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -105,6 +105,17 @@ await test("starts when launched through a symlink, which is how npm starts an i
 await test("the call timeout outlasts the slowest gateway route (70 s), so the API's own 504 (not charged) arrives first", async () => {
   const { CALL_TIMEOUT_MS } = await import("../dist/call.js");
   assert.ok(CALL_TIMEOUT_MS > 70_000, `CALL_TIMEOUT_MS is ${CALL_TIMEOUT_MS}`);
+});
+
+await test(".mcp.json (read by Claude Code and directories) and mcp.json (Cursor) start the published server and hold no key", () => {
+  const configs = [".mcp.json", "mcp.json"].map((file) => JSON.parse(readFileSync(file, "utf8")));
+  assert.deepEqual(configs[0], configs[1], "the two files must stay the same");
+  const { name } = JSON.parse(readFileSync("package.json", "utf8"));
+  assert.deepEqual(configs[0].mcpServers.scrapingrabbit, {
+    command: "npx",
+    args: ["-y", name],
+    env: { SCRAPINGRABBIT_API_KEY: "${SCRAPINGRABBIT_API_KEY}" },
+  });
 });
 
 for (const client of [withKey, withoutKey, noNetwork]) await client.close();
