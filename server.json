@@ -6,13 +6,13 @@
     "url": "https://github.com/scrapingrabbit/scrapingrabbit-mcp",
     "source": "github"
   },
-  "version": "0.7.0",
+  "version": "0.7.1",
   "websiteUrl": "https://scrapingrabbit.com/docs",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "scrapingrabbit-mcp",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "transport": {
         "type": "stdio"
       },
