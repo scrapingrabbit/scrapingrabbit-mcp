@@ -3,10 +3,11 @@ import { createInterface } from "node:readline";
 
 import { DEFAULT_API_URL, buildUrl, callEndpoint } from "../call.js";
 import { type Endpoint, endpoints } from "../endpoints.generated.js";
+import { MAX_RESULTS, findEndpoints } from "../find.js";
 import { version } from "../version.js";
 import { UsageError, endpointArgs, parseArgs } from "./args.js";
 import { readSavedKey, saveKey } from "./config.js";
-import { GENERAL_HELP, endpointHelp, listText } from "./help.js";
+import { GENERAL_HELP, endpointHelp, foundJson, foundText, listText } from "./help.js";
 
 const OK = 0;
 const API_ERROR = 1;
@@ -78,6 +79,16 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<numb
     return OK;
   }
 
+  if (command === "find") {
+    if (options.help) return process.stdout.write(GENERAL_HELP), OK;
+    const query = extra.join(" ");
+    if (!query.trim()) return fail('Say what you need, for example: scrapingrabbit find tiktok comments', USAGE_ERROR);
+    const found = findEndpoints(query).slice(0, MAX_RESULTS);
+    if (found.length === 0) process.stderr.write(`Nothing found for "${query}". Try the site's name, or "scrapingrabbit list" for all endpoints.\n`);
+    process.stdout.write(options.json ? `${JSON.stringify(found.map(foundJson), null, options.pretty ? 2 : undefined)}\n` : foundText(found));
+    return OK;
+  }
+
   if (command === "login") {
     if (options.help) return process.stdout.write(GENERAL_HELP), OK;
     apiKey = apiKey ?? (await readKeyFromStdin());
@@ -90,7 +101,7 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<numb
   }
 
   const endpoint = command === "credits" ? credits : findEndpoint(command);
-  if (!endpoint) return fail(`Unknown endpoint: ${command}. Run "scrapingrabbit list" to see them all.`, USAGE_ERROR);
+  if (!endpoint) return fail(`Unknown endpoint: ${command}. Run "scrapingrabbit find <words>" to search, or "scrapingrabbit list" to see them all.`, USAGE_ERROR);
   if (options.help) return process.stdout.write(endpointHelp(endpoint)), OK;
 
   let args: Record<string, string>;

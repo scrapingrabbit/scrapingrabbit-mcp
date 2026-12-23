@@ -129,6 +129,39 @@ jobs:
       - run: npm test
       - run: npm publish --access public --ignore-scripts
 
+  # The command line alone, as its own npm package without dependencies (scripts/build-cli-package.mjs), at the same
+  # version. A job of its own, so that a problem here cannot hold back the MCP Registry. npm trusts this workflow for
+  # scrapingrabbit-cli as well (set once, like the one for scrapingrabbit-mcp).
+  cli:
+    needs: [regenerate, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ needs.regenerate.outputs.tag || github.ref_name }}
+      PACKAGE: scrapingrabbit-cli
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run build:cli
+      - name: Publish, unless npm has this version or the package was never published
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./cli/package/package.json').version")
+          # The first version is published by a person: a new name cannot trust a workflow before it exists.
+          if ! npm view "$PACKAGE" version >/dev/null 2>&1; then echo "$PACKAGE is not on npm yet: nothing published."; exit 0; fi
+          SEEN=$(npm view "$PACKAGE@$VERSION" version 2>/dev/null || true)
+          if [ -n "$SEEN" ]; then echo "$PACKAGE $VERSION is already on npm."; exit 0; fi
+          npm publish ./cli/package --access public --ignore-scripts
+
   # The registry checks that the npm version exists, so this waits for the npm publish. publish-mcp.yml stays for
   # publishing to the registry by hand.
   registry:
@@ -144,7 +177,7 @@ jobs:
   # A scheduled run that fails opens one issue, or comments on it if it is still open. The next scheduled or manual run
   # that passes closes it. The issue is assigned because GitHub notifies assignees, but not people who do not watch the repo.
   alert:
-    needs: [regenerate, publish, registry]
+    needs: [regenerate, publish, registry, cli]
     if: ${{ always() && github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -157,7 +190,7 @@ jobs:
       ASSIGNEE: pushkarsingh32
       EVENT: ${{ github.event_name }}
       FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
-      JOBS: "regenerate ${{ needs.regenerate.result }}, publish ${{ needs.publish.result }}, registry ${{ needs.registry.result }}"
+      JOBS: "regenerate ${{ needs.regenerate.result }}, publish ${{ needs.publish.result }}, registry ${{ needs.registry.result }}, cli ${{ needs.cli.result }}"
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Open, update or close the failure issue

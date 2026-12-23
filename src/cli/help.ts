@@ -1,4 +1,5 @@
 import type { Endpoint } from "../endpoints.generated.js";
+import { firstSentence } from "../find.js";
 
 const credits = (endpoint: Endpoint) => (endpoint.credits === 0 ? "free" : `${endpoint.credits} ${endpoint.credits === 1 ? "credit" : "credits"}`);
 const usageLine = (endpoint: Endpoint) =>
@@ -9,6 +10,7 @@ export const GENERAL_HELP = `scrapingrabbit: call the ScrapingRabbit web data AP
 Usage:
   scrapingrabbit <endpoint> --param value ...   call any endpoint (by name or path), prints JSON
   scrapingrabbit <endpoint> --help              that endpoint's parameters and cost
+  scrapingrabbit find <words> [--json]          the endpoints for a few words, for example: find tiktok comments
   scrapingrabbit list [--json]                  every endpoint and its parameters
   scrapingrabbit credits                        your credit balance (free)
   scrapingrabbit login [--api-key <key>]        verify a key and save it to ~/.config/scrapingrabbit/config.json
@@ -47,6 +49,19 @@ export function endpointHelp(endpoint: Endpoint): string {
   }
   return `${lines.join("\n")}\n`;
 }
+
+/** A few endpoints, short: a coding agent reads this instead of the whole list. */
+export const foundText = (found: Endpoint[]) =>
+  found.map((endpoint) => `${endpoint.name} ${usageLine(endpoint)}`.trimEnd() + `\n    ${credits(endpoint)}. ${firstSentence(endpoint.description)}\n`).join("");
+
+export const foundJson = (endpoint: Endpoint) => ({
+  name: endpoint.name,
+  path: endpoint.path,
+  credits: endpoint.credits,
+  description: firstSentence(endpoint.description),
+  required: endpoint.params.filter((param) => param.required).map((param) => param.name),
+  optional: endpoint.params.filter((param) => !param.required).map((param) => param.name),
+});
 
 export function listText(endpoints: Endpoint[]): string {
   const nameWidth = Math.max(...endpoints.map((endpoint) => endpoint.name.length)) + 2;

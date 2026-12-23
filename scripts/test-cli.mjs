@@ -143,6 +143,32 @@ await test("list shows every endpoint with its params; per-endpoint --help comes
   assert.match(help.stdout, /--domain/);
   assert.match((await run(["--help"])).stdout, /scrapingrabbit list/);
 });
+await test("find gives a few endpoints for a few words, without a key and without a call", async () => {
+  const before = seen.length;
+  const found = await run(["find", "tiktok", "comments"]);
+  assert.equal(found.code, 0, found.stderr);
+  assert.match(found.stdout.split("\n")[0], /^tiktok_comments .*--url <url>/);
+  assert.match(found.stdout, /10 credits/);
+  assert.ok(found.stdout.length < 4000, `short enough for an agent to read: ${found.stdout.length}`);
+  assert.equal((await run(["find", "tiktok comments"])).stdout, found.stdout, "one quoted text or several words");
+  const json = JSON.parse((await run(["find", "tiktok", "comments", "--json"])).stdout);
+  assert.ok(json.length > 0 && json.length <= 10);
+  assert.deepEqual(Object.keys(json[0]), ["name", "path", "credits", "description", "required", "optional"]);
+  assert.equal(seen.length, before);
+});
+await test("find: nothing found is an empty answer, no words is a usage error", async () => {
+  const none = await run(["find", "zzqqxx"]);
+  assert.equal(none.code, 0);
+  assert.equal(none.stdout, "");
+  assert.match(none.stderr, /zzqqxx/);
+  assert.equal((await run(["find", "zzqqxx", "--json"])).stdout, "[]\n");
+  const empty = await run(["find"]);
+  assert.equal(empty.code, 2);
+  assert.match(empty.stderr, /scrapingrabbit find/);
+});
+await test("an unknown endpoint points to find", async () => {
+  assert.match((await run(["tiktok_coments"])).stderr, /scrapingrabbit find/);
+});
 await test("login verifies the key, saves it with 0600 perms, and later calls use it", async () => {
   const result = await run(["login"], { input: `${KEY}\n` });
   assert.equal(result.code, 0, result.stderr);
