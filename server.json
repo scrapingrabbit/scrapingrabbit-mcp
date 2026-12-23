@@ -22,6 +22,12 @@
           "description": "Your ScrapingRabbit API key (starts with sr_live_). New accounts get 1,000 free credits and a first key at https://scrapingrabbit.com/login",
           "isRequired": true,
           "isSecret": true
+        },
+        {
+          "name": "SCRAPINGRABBIT_TOOLS",
+          "description": "Load only some of the tools: comma-separated groups or tool names, for example youtube,tiktok. Use search for three tools that find and call every endpoint. Not set: all tools.",
+          "isRequired": false,
+          "isSecret": false
         }
       ]
     }

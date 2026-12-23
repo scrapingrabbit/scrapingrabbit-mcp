@@ -85,6 +85,44 @@ Add this to the app's MCP config and replace `YOUR_API_KEY` with your key. Use o
 
 Help with setup, and steps for more apps as we test them: https://scrapingrabbit.com/integrations/mcp
 
+## Load fewer tools
+
+By default the server offers every tool. Some apps read all their definitions at the start of each chat, and some have a limit (128 tools for each request in VS Code). `SCRAPINGRABBIT_TOOLS` loads only the ones you need:
+
+| `SCRAPINGRABBIT_TOOLS` | What loads | Size of the definitions |
+| --- | --- | --- |
+| not set, or `all` | every tool | 194 tools, about 49,500 tokens |
+| `tiktok` | one group | 16 tools, about 4,300 tokens |
+| `tiktok,youtube,google_maps_business_search` | groups and single tools together | 38 tools, about 9,000 tokens |
+| `search` | three tools that reach every endpoint: `find_endpoints`, `describe_endpoint` and `call_endpoint` | about 500 tokens |
+| `search,tiktok` | the TikTok tools, and search for the rest | 19 tools, about 4,800 tokens |
+
+Measured with version 0.8.0 on December 23, 2026 (`o200k_base` tokens). Your app's model may count differently.
+
+A group is a platform, such as `youtube`, `instagram`, `x_twitter`, `google`, `amazon`, `linkedin` or `seo`. With a name it does not know, the server does not start, and its error lists all groups. New endpoints of a group load on their own with the next version. With `search`, a call takes two free steps more: the agent looks up the endpoint and its parameters first.
+
+**Claude Code:** it already loads tool definitions only when it needs them, so you rarely need this there. To offer only some tools:
+
+```bash
+claude mcp add scrapingrabbit --scope user --env 'SCRAPINGRABBIT_API_KEY=${SCRAPINGRABBIT_API_KEY}' --env SCRAPINGRABBIT_TOOLS=tiktok,youtube -- npx -y scrapingrabbit-mcp
+```
+
+**Cursor (now Grok Build)**, in `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "scrapingrabbit": {
+      "command": "npx",
+      "args": ["-y", "scrapingrabbit-mcp"],
+      "env": { "SCRAPINGRABBIT_API_KEY": "YOUR_API_KEY", "SCRAPINGRABBIT_TOOLS": "tiktok,youtube" }
+    }
+  }
+}
+```
+
+Where an app has no place for variables, add the argument `--tools tiktok,youtube` after `scrapingrabbit-mcp`. It wins over the variable.
+
 ## Command line
 
 The same package installs a `scrapingrabbit` command. It calls the same endpoints as the MCP tools, from the same generated list, and prints JSON.

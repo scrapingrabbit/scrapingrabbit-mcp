@@ -9,6 +9,8 @@ export interface EndpointParam {
 export interface Endpoint {
   name: string;
   path: string;
+  /** The platform, from the spec's tag: a name for SCRAPINGRABBIT_TOOLS. */
+  group: string;
   title: string;
   description: string;
   credits: number;
@@ -18,6 +20,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "account_credits",
     "path": "/account/credits",
+    "group": "account",
     "title": "Credit balance",
     "description": "Your current balance. It includes creditsReserved, the credits your calls that are still running or were just interrupted have set aside. Free: it does not cost a credit, but it counts toward the rate limit.",
     "credits": 0,
@@ -26,6 +29,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "airbnb_listing",
     "path": "/airbnb/listing",
+    "group": "airbnb",
     "title": "Airbnb Listing API",
     "description": "One Airbnb listing in full: title, type, guests, rooms, description, location, rating with its categories, host (name, superhost, stats, response rate), highlights, amenities, house rules, safety notes and all photos. No price: search with dates for that. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send listing_id or url. A removed or private listing is a 404. Airbnb answers only through proxy exits on our side.",
     "credits": 10,
@@ -49,6 +53,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "airbnb_reviews",
     "path": "/airbnb/reviews",
+    "group": "airbnb",
     "title": "Airbnb Reviews API",
     "description": "Reviews of one Airbnb listing, 50 a page: rating, text, language, date, reviewer (first name, avatar, time on Airbnb), host response and photos, plus the total and the review topics. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send listing_id or url. A removed or private listing is a 404. Each page is one call, charged separately.",
     "credits": 10,
@@ -86,6 +91,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "airbnb_search",
     "path": "/airbnb/search",
+    "group": "airbnb",
     "title": "Airbnb Search API",
     "description": "Airbnb stays for a place: listing id, title, type, rating, review count, price for the dates, badges, map position, photos and link, with cursors for the next pages. About 18 stays a page. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Airbnb answers only through proxy exits on our side.",
     "credits": 10,
@@ -144,6 +150,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "amazon_best_sellers_viewer",
     "path": "/amazon/bestsellers",
+    "group": "amazon",
     "title": "Amazon Best Sellers API",
     "description": "See the top 100 best-selling products in any Amazon category. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Amazon.com (US) Best Sellers lists only, ranks 1 to 100. Other Amazon country sites and other lists such as New Releases are not covered. Rank is Amazon's best sellers rank, updated through the day. Amazon does not publish units sold, so there are no sales numbers. Amazon sometimes sends only part of a list. Then partial is true, notice names the missing ranks, and the call is not charged. Try again later. A list takes about 10 seconds to load.",
     "credits": 10,
@@ -160,6 +167,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "amazon_keyword_tool",
     "path": "/amazon/autocomplete",
+    "group": "amazon",
     "title": "Amazon Autocomplete API",
     "description": "See the searches Amazon suggests as shoppers type. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Suggestions show what is popular, not how many searches happen. Results can differ by country and change over time.",
     "credits": 10,
@@ -176,6 +184,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "amazon_offers",
     "path": "/amazon/offers",
+    "group": "amazon",
     "title": "Amazon Offers API",
     "description": "Every seller's offer for an Amazon product, 10 per page: price, condition, delivery, ships from, sold by and whether Amazon fulfils it, plus the featured offer and the total count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send asin or url. amazon.com only for now. Each page is one call, charged separately.",
     "credits": 10,
@@ -213,6 +222,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "amazon_product",
     "path": "/amazon/products",
+    "group": "amazon",
     "title": "Amazon Product API",
     "description": "One Amazon product page as JSON: title, price, availability, seller, images, description, feature bullets, technical details and specifications, plus the star rating, rating breakdown and number of ratings, and the review topics and \"Customers say\" summary when the page shows them. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The page is fetched from the Amazon site in the link, by ASIN. Amazon shows prices and availability for the place a visitor comes from. amazon.co.uk is asked from the United Kingdom, amazon.de from Germany and every other site from the United States. When Amazon refuses that first try, the .co.uk or .de page is asked from the United States too, and some products then show another price or are not available. Amazon sometimes answers with a variant's page. The answer carries asin (the page's ASIN) and requested_asin (the one in your link): if they differ, the price and details belong to the variant, so compare them before saving a price. amazon.com hides review texts from signed-out visitors, so reviews.top_reviews is often empty (reviews.top_reviews_need_sign_in is then true); the rating and breakdown are still filled. reviews.review_summary is the \"Customers say\" text and reviews.review_highlights lists topics, each with its sentiment, Amazon's mention counts and short quotes. Both are left out when the page has no highlights.",
     "credits": 20,
@@ -236,6 +246,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "amazon_product_search",
     "path": "/amazon/search",
+    "group": "amazon",
     "title": "Amazon Product Search API",
     "description": "Search Amazon and compare products by rating and price. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of results per search, about 16 to 60 products, from Amazon.com. The API takes page to read on (1 to 20). Prices and stock change often, and some listings show no price.",
     "credits": 20,
@@ -259,6 +270,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "app_store_reviews_viewer",
     "path": "/apple/reviews",
+    "group": "apple_app_store",
     "title": "App Store Reviews API",
     "description": "Read what users say about any app on the App Store. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each country's store has its own reviews, so one call reads one country. Reviews are as the store shows them. We do not edit them.",
     "credits": 10,
@@ -296,6 +308,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "app_store_search",
     "path": "/apple/search",
+    "group": "apple_app_store",
     "title": "App Store Search API",
     "description": "Search the App Store and compare apps by rating and price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One call returns up to 50 apps (num), and there is no next page. The order is the store's own and changes over time.",
     "credits": 10,
@@ -326,6 +339,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "apple_music_album",
     "path": "/apple-music/album",
+    "group": "apple_music",
     "title": "Apple Music Album API",
     "description": "An Apple Music album: name, artist, release date, genre, copyright, price, artwork and the track list. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -342,6 +356,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "apple_music_artist",
     "path": "/apple-music/artist",
+    "group": "apple_music",
     "title": "Apple Music Artist API",
     "description": "An Apple Music artist: name, genre, link and the artist's albums and songs. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -358,6 +373,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "apple_music_search",
     "path": "/apple-music/search",
+    "group": "apple_music",
     "title": "Apple Music Search API",
     "description": "Search Apple Music for songs, albums, artists or music videos, with ids, links, artwork, release dates and prices. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -395,6 +411,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "apple_music_track",
     "path": "/apple-music/track",
+    "group": "apple_music",
     "title": "Apple Music Track API",
     "description": "One Apple Music song: name, artist, album, track number, length, release date, genre, price, preview link and artwork. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -411,6 +428,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "apple_product",
     "path": "/apple/product",
+    "group": "apple_app_store",
     "title": "App Store App API",
     "description": "One App Store app's full record: title, developer, description, price, ratings, genres, version and release notes, size, languages, age rating and screenshots. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -434,6 +452,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "autoscout24_listing",
     "path": "/autoscout24/listing",
+    "group": "autoscout24",
     "title": "AutoScout24 Listing API",
     "description": "One AutoScout24 car listing in full: price, vehicle data (mileage, registration, power, fuel, gearbox, body, colour), equipment list, description, seller and all photos. A sold or removed car is a 404. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -450,6 +469,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "autoscout24_search",
     "path": "/autoscout24/search",
+    "group": "autoscout24",
     "title": "AutoScout24 Search API",
     "description": "Used and new cars for sale on AutoScout24 (Europe) by make and model: price, price rating, mileage, first registration, fuel, gearbox, power, location, dealer and photos. About 20 cars a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
     "credits": 10,
@@ -543,6 +563,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "bluesky_post",
     "path": "/bluesky/post",
+    "group": "bluesky",
     "title": "Bluesky Post API",
     "description": "One Bluesky post with its parent post and the top-level replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -559,6 +580,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "bluesky_posts",
     "path": "/bluesky/posts",
+    "group": "bluesky",
     "title": "Bluesky Posts API",
     "description": "The newest posts and reposts of a Bluesky account, 50 per page, with text, counts, media and a cursor for older ones. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -582,6 +604,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "bluesky_profile",
     "path": "/bluesky/profile",
+    "group": "bluesky",
     "title": "Bluesky Profile API",
     "description": "A Bluesky profile: display name, bio, avatar, banner, follower, following and post counts, verification and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -598,6 +621,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "cosmos_collection",
     "path": "/cosmos/collection",
+    "group": "cosmos",
     "title": "Cosmos Collection API",
     "description": "One Cosmos collection: name, link, description, post count, cover image and owner. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -614,6 +638,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "cosmos_collection_posts",
     "path": "/cosmos/collection-posts",
+    "group": "cosmos",
     "title": "Cosmos Collection Posts API",
     "description": "The posts in a Cosmos collection, 40 per page, with type, date, owner, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -637,6 +662,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "cosmos_post",
     "path": "/cosmos/post",
+    "group": "cosmos",
     "title": "Cosmos Post API",
     "description": "One Cosmos post: type, date, owner, caption or text, source link and author, images or video, and product or website details when it has them. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Posts carry the owner's username and, when Cosmos knows it, the original source link and author.",
     "credits": 10,
@@ -653,6 +679,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "cosmos_profile",
     "path": "/cosmos/profile",
+    "group": "cosmos",
     "title": "Cosmos Profile API",
     "description": "A Cosmos profile: name, bio, avatar, website, premium status, post and collection counts and social links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -669,6 +696,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "cosmos_search",
     "path": "/cosmos/search",
+    "group": "cosmos",
     "title": "Cosmos Search API",
     "description": "Search Cosmos posts by keyword, 40 per page, with owner, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -692,6 +720,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "cosmos_user_collections",
     "path": "/cosmos/user-collections",
+    "group": "cosmos",
     "title": "Cosmos User Collections API",
     "description": "A Cosmos user's public collections, 20 per page, with name, link, description, post count and cover image. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -715,6 +744,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "cosmos_user_posts",
     "path": "/cosmos/user-posts",
+    "group": "cosmos",
     "title": "Cosmos User Posts API",
     "description": "A Cosmos user's public posts, 40 per page, with type, date, caption, source link and author, and images or video. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Posts carry the owner's username and, when Cosmos knows it, the original source link and author. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -738,6 +768,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "creator_emails",
     "path": "/social-profiles/emails",
+    "group": "creator_emails",
     "title": "Creator Emails API",
     "description": "Public contact emails for a creator, found from a handle: the profile's own text and links, the link-in-bio pages it points to and the homepages of the websites linked there, each email with the place it came from. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The search has a 25 second budget. When it runs out after the profile loaded, you get the emails found so far with a warning and partial: true; a profile that does not load in time is a 502 UPSTREAM_ERROR, which is not charged. An empty emails list is a normal answer (many creators publish none) and is still charged 10 credits. pages_checked counts the link-in-bio pages and websites that were read. Twitter reads need a scraper account on our side, so the answer can be a 502 UPSTREAM_ERROR when none is available; that answer is never charged.",
     "credits": 10,
@@ -761,6 +792,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "domain_age_checker",
     "path": "/seo/domain-age",
+    "group": "seo",
     "title": "Domain Age API",
     "description": "See when a domain was registered and how old it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The date is when the domain was first registered, not when the website launched. If a domain expired and was registered again, the date is the newer one. The registry's record does not show the earlier life of the name. Some registries do not publish creation dates, so a few domains return no result. A subdomain has no registration date of its own, so blog.example.com gives the age of example.com.",
     "credits": 10,
@@ -777,6 +809,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "domain_authority_checker",
     "path": "/seo/domain-authority",
+    "group": "seo",
     "title": "Domain Authority API",
     "description": "See a website's Moz Domain Authority, Page Authority and spam score. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Domain Authority is a Moz score. It is a rough guide to link strength, not a Google ranking factor. Scores move as Moz updates its index, so compare sites on the same day. A new site with few links usually scores low even if its content is good.",
     "credits": 10,
@@ -793,6 +826,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "email_verifier",
     "path": "/email/verify",
+    "group": "seo",
     "title": "Email Verification API",
     "description": "Check the format, mail servers and type of any email address. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). This checks the format and the domain's mail setup. It does not connect to the mailbox, so it cannot prove a specific inbox exists. Catch-all domains accept every address, so a valid result there is not a guarantee. isValid and validSyntax are always true or false. In every other yes/no field, and in mxRecords, null means that it was not checked, which is not the same as false.",
     "credits": 10,
@@ -809,6 +843,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "facebook_ad_library_ad",
     "path": "/facebook/ad-library/ad",
+    "group": "facebook",
     "title": "Facebook Ad Library Ad API",
     "description": "One ad from Meta's Ad Library by its id: advertiser, dates, platforms, text, call to action, images, videos and cards, plus the ids of the page's other ads. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only ads the Ad Library still shows by id; an ad it no longer shows, or an unknown id, is a 404 (not charged). Fetched through residential proxies on our side.",
     "credits": 10,
@@ -825,6 +860,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "facebook_ad_library_companies",
     "path": "/facebook/ad-library/companies",
+    "group": "facebook",
     "title": "Facebook Ad Library Advertiser Search API",
     "description": "Advertisers in Meta's Ad Library whose name matches a search, up to 15: page id, name, category, likes, verification, page link and picture, the linked Instagram account with its followers, and a link to all of the page's ads, plus related searches. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Pass a page_id to the Facebook Ad Library Search API for the ads that page runs. ads_url always opens the page's ads in every country, whatever country was searched. A country code the Ad Library does not know is a 502 UPSTREAM_ERROR, which is not charged.",
     "credits": 10,
@@ -848,6 +884,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "facebook_ad_library_search",
     "path": "/facebook/ad-library/search",
+    "group": "facebook",
     "title": "Facebook Ad Library Search API",
     "description": "Ads from Meta's Ad Library for a keyword or a Facebook page: advertiser, dates, platforms, text, call to action, images, videos and cards, 30 a call, plus the total count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query or page_id. One call returns the first 30 ads; has_more says whether there are more, but there is no next page. total_count stops at 50,001 (meaning 50,000+). Fetched through residential proxies on our side.",
     "credits": 10,
@@ -899,6 +936,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "facebook_marketplace_item",
     "path": "/facebook/marketplace/item",
+    "group": "facebook",
     "title": "Facebook Marketplace Listing API",
     "description": "One Facebook Marketplace listing: title, price, description, condition, location with coordinates, listing time, status, photos and seller name. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A removed or unknown listing is a 404. Fetched through residential proxies on our side.",
     "credits": 10,
@@ -915,6 +953,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "facebook_marketplace_search",
     "path": "/facebook/marketplace/search",
+    "group": "facebook",
     "title": "Facebook Marketplace Search API",
     "description": "Facebook Marketplace listings for a search in a city: title, price, location, photo, listing time and sold or pending status, about 15 a call. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page Facebook shows logged-out visitors (about 15 listings); there is no next page. An unknown city is a 404. Fetched through residential proxies on our side.",
     "credits": 10,
@@ -966,6 +1005,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "facebook_profile",
     "path": "/facebook/profile",
+    "group": "facebook",
     "title": "Facebook Page Profile API",
     "description": "A public Facebook page or profile: name, numeric id, bio, followers, people talking about it and profile picture. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Counts are what Facebook shows logged-out visitors. An unknown page is a 404.",
     "credits": 10,
@@ -982,6 +1022,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "facebook_transcript",
     "path": "/facebook/transcript",
+    "group": "facebook",
     "title": "Facebook Video Transcript API",
     "description": "The captions of a public Facebook video or reel as timed segments and plain text, in the language you ask for when Facebook has it. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or video_id. Uses Facebook's own captions: a video without captions, or without the language asked for, is a 404 (not charged); availableLanguages in a successful answer lists the languages it has. Machine translations are returned only when asked for with language.",
     "credits": 10,
@@ -1033,6 +1074,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "forexfactory_calendar",
     "path": "/forexfactory/calendar",
+    "group": "forex_factory",
     "title": "Forex Factory Calendar API",
     "description": "Events from the Forex Factory calendar: date and time, currency and country, impact, actual, forecast and previous values (with revisions), how the actual compared with the forecast, and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). from and to are days, both included; the default is today and the next 6 days, and a range can span at most 31 days. All-day events (holidays) carry their market's morning, so in UTC a New Zealand or Australian holiday falls on the day before its local date: ask with that market's timezone for local dates. A range with no matching events answers an empty list.",
     "credits": 10,
@@ -1084,6 +1126,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "github_contributions",
     "path": "/github/contributions",
+    "group": "github",
     "title": "GitHub Contributions API",
     "description": "A user's last year of contributions: the total and a count and level for each day. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -1100,6 +1143,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "github_trending",
     "path": "/github/trending",
+    "group": "github",
     "title": "GitHub Trending Repositories API",
     "description": "The repositories trending on GitHub today, this week or this month, optionally for one language: rank, description, stars gained and totals. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -1123,6 +1167,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "github_trending_developers",
     "path": "/github/trending/developers",
+    "group": "github",
     "title": "GitHub Trending Developers API",
     "description": "The developers trending on GitHub today, this week or this month, optionally for one language, with the popular repository that put them there. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -1146,6 +1191,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_ads_ad",
     "path": "/google/ads-transparency/ad",
+    "group": "google",
     "title": "Google Ads Transparency Ad API",
     "description": "One ad from the Google Ads Transparency Center: advertiser, format, last shown, regions shown and every variation with its image. Get both ids from the ads endpoint. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -1169,6 +1215,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_ads_ads",
     "path": "/google/ads-transparency/ads",
+    "group": "google",
     "title": "Google Ads Transparency Ads API",
     "description": "Ads from the Google Ads Transparency Center for an advertiser or a domain, 40 per page: advertiser, creative id, format, first and last shown. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send advertiser_id or domain. Each page is one call, charged separately.",
     "credits": 10,
@@ -1213,6 +1260,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_ads_advertisers",
     "path": "/google/ads-transparency/advertisers",
+    "group": "google",
     "title": "Google Ads Transparency Advertisers API",
     "description": "Advertisers in the Google Ads Transparency Center whose name matches a search: advertiser id, name, country and ad count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -1229,6 +1277,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_autocomplete",
     "path": "/google/autocomplete",
+    "group": "google",
     "title": "Google Autocomplete API",
     "description": "See the searches Google suggests as people type. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Suggestions are not search volumes. They show what is popular, not how many searches happen. Results can differ by country, language and time.",
     "credits": 10,
@@ -1245,6 +1294,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_finance",
     "path": "/google/finance",
+    "group": "google",
     "title": "Google Finance API",
     "description": "A Google Finance quote: price, change, previous close, after-hours price, key stats, company profile and price history, for stocks, indexes and currency pairs. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). about is null when Google has no company profile, or when its parts do not belong to the same company. Check about for null before reading its fields. In other languages, title and about.name are in English. title and about are null when the English names could not be read. price_history holds about a month of daily closes. price_history is empty when Google lists no closes for the last month. If Google gives an average volume but no closes, its answer is incomplete: you get a 502 (UPSTREAM_ERROR), not charged.",
     "credits": 20,
@@ -1268,6 +1318,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_flights",
     "path": "/google/flights",
+    "group": "google",
     "title": "Google Flights API",
     "description": "Flights between two airports on a date: the best and other options with price, airlines, times, duration, stops and legs. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). At most 9 travellers in total.",
     "credits": 20,
@@ -1368,6 +1419,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_goto",
     "path": "/google/goto",
+    "group": "google",
     "title": "Google Link Resolver API",
     "description": "The address a Google result link points to. Send a google.com /goto or /url link and get the destination, the last HTTP status and the number of hops. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The destination page itself is never requested, only Google's redirect. A /url?q= link is decoded without a request. The whole chain has a 25 second limit. After a link or two, Google may ask callers to wait before it opens the next one. We wait when it fits the limit; otherwise the call fails and is not charged.",
     "credits": 10,
@@ -1384,6 +1436,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_hotels",
     "path": "/google/hotels",
+    "group": "google",
     "title": "Google Hotels API",
     "description": "Hotels for a place and dates: name, price per night and total, rating, reviews, class, amenities and location, plus a next_page_token for more. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
     "credits": 20,
@@ -1477,6 +1530,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_maps_business_search",
     "path": "/google/maps",
+    "group": "google",
     "title": "Google Maps Search API",
     "description": "Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the place in the search, such as coffee in austin tx, so that every page is about the same area. Phone numbers and websites appear only where the business published them.",
     "credits": 10,
@@ -1500,6 +1554,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_maps_photos",
     "path": "/google/maps/photos",
+    "group": "google",
     "title": "Google Maps Photos API",
     "description": "Photos of a Google Maps place, 10 per page, with the full-size image link, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send data_id or url. Each page is one call, charged separately.",
     "credits": 10,
@@ -1537,6 +1592,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_maps_place",
     "path": "/google/maps/place",
+    "group": "google",
     "title": "Google Maps Place API",
     "description": "One Google Maps place: name, data_id and place_id, rating and review count, category, address, coordinates, phone, website, opening hours, description and attributes. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send one of query (the place's name; the first Maps match is used), data_id or url.",
     "credits": 10,
@@ -1581,6 +1637,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_maps_reviews",
     "path": "/google/maps/reviews",
+    "group": "google",
     "title": "Google Maps Reviews API",
     "description": "Reviews of a Google Maps place: rating, text, date, the reviewer and the owner's reply, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send data_id or url. Each page is one call, charged separately.",
     "credits": 10,
@@ -1632,6 +1689,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_news_search",
     "path": "/google/news",
+    "group": "google",
     "title": "Google News API",
     "description": "Search Google News and export the headlines with source, date and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Headlines, sources, dates and links only: Google News search results carry no article text or summary. Up to about 100 stories per search, in the order Google News lists them, which is not strictly newest first. Links open through Google News, which forwards to the publisher's page.",
     "credits": 10,
@@ -1648,6 +1706,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_patent_details",
     "path": "/google/patents/details",
+    "group": "google",
     "title": "Google Patent Details API",
     "description": "One patent in full: title, abstract, claims, description, inventors, assignees, dates, PDF link, citations and the patents that cite it. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -1671,6 +1730,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_patents",
     "path": "/google/patents",
+    "group": "google",
     "title": "Google Patents Search API",
     "description": "Patents matching a search: patent id and link, title, snippet, dates, inventor, assignee and the total count. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
     "credits": 10,
@@ -1792,6 +1852,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_play_app",
     "path": "/google/play/app",
+    "group": "google",
     "title": "Google Play App API",
     "description": "A Google Play app's details: title, developer, description, rating, reviews, installs, price, version, updated date and screenshots. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 20,
@@ -1822,6 +1883,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_play_reviews",
     "path": "/google/play/reviews",
+    "group": "google",
     "title": "Google Play Reviews API",
     "description": "Reviews of a Google Play app: rating, text, date, likes, app version and the developer's reply, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
     "credits": 10,
@@ -1880,6 +1942,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_play_search",
     "path": "/google/play/search",
+    "group": "google",
     "title": "Google Play Search API",
     "description": "Google Play apps matching a search: app id, title, developer, icon, rating and price. Costs 20 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 20,
@@ -1924,6 +1987,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_scholar_author",
     "path": "/google/scholar/author",
+    "group": "google",
     "title": "Google Scholar Author API",
     "description": "A Google Scholar author profile: name, affiliation, interests, the citation table (citations, h-index, i10-index) and their articles with citation counts. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
     "credits": 10,
@@ -1968,6 +2032,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_search_light",
     "path": "/google/search/light",
+    "group": "google",
     "title": "Google Search Light API",
     "description": "Google's organic web results only, from its lighter results page: position, title, link, resolved_url (the real address, when Google opens the link), domain (null when Google shows only the site's name), source (that name) and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds.",
     "credits": 25,
@@ -2005,6 +2070,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_trends_autocomplete",
     "path": "/google/trends/autocomplete",
+    "group": "google",
     "title": "Google Trends Autocomplete API",
     "description": "The topics Google Trends suggests for a search: each with its topic id, title and type. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -2028,6 +2094,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "google_trends_explorer",
     "path": "/google/trends",
+    "group": "google",
     "title": "Google Trends API",
     "description": "See how interest in a search term moved over the past year. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative on a 0 to 100 scale, where 100 is the term's own peak. They are not search counts. Very rare terms may have too little data to chart.",
     "credits": 10,
@@ -2044,6 +2111,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "home_depot_product",
     "path": "/homedepot/product",
+    "group": "home_depot",
     "title": "Home Depot Product API",
     "description": "One Home Depot product: title, brand, model, price, rating, reviews, UPC, store SKU, description, highlights, bullet points, categories, buyable and discontinued flags, and all images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send id or url. An unknown item is a 404.",
     "credits": 10,
@@ -2067,6 +2135,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "home_depot_search",
     "path": "/homedepot/search",
+    "group": "home_depot",
     "title": "Home Depot Search API",
     "description": "Products on homedepot.com for a search: title, brand, model, price and original price, rating, review count, department, badges, image and link. 24 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Some searches open a Home Depot category page instead of a results page (type is category in the answer). Category pages have 12 products a page (page_size in the answer); a department page that lists its own products has page 1 only, and page 2 or later is a 502 UPSTREAM_ERROR, which is not charged. Home Depot answers only on US residential exits.",
     "credits": 10,
@@ -2090,6 +2159,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "idealista_search",
     "path": "/idealista/search",
+    "group": "idealista",
     "title": "Idealista Search API",
     "description": "Homes for sale or rent in Spain from Idealista: price, price per m², rooms, size, details, description, agency, link and photos. 30 homes a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send location or url, not both. Each page is one call, charged separately. Idealista answers only on Spanish residential exits.",
     "credits": 10,
@@ -2127,6 +2197,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "instagram_comments",
     "path": "/instagram/comments",
+    "group": "instagram",
     "title": "Instagram Comments API",
     "description": "The newest comments on a public post or reel (about a dozen) with text, time and author, plus the total comment count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or shortcode. Only the first page: Instagram gives logged-out visitors no next page. total_comments says how many there are. likes, replies and comments_disabled are null when Instagram does not send them. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged.",
     "credits": 10,
@@ -2150,6 +2221,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "instagram_engagement",
     "path": "/instagram/engagement",
+    "group": "instagram",
     "title": "Instagram Engagement Rate API",
     "description": "A public account's engagement rate over its recent reels (pinned ones left out), with average plays, likes and comments, and the reels measured. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The answer states its formula. Reels with hidden likes are left out of the like-based figures. A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged.",
     "credits": 10,
@@ -2173,6 +2245,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "instagram_explore",
     "path": "/instagram/explore",
+    "group": "instagram",
     "title": "Instagram Explore API",
     "description": "The sections of Instagram's logged-out explore page: trending keywords with post counts and a featured reel, celebrity profiles and browse categories. Without a section, each section's first 12; with one, that section 12 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). What Instagram shows depends on where the visitor is; these come from our server's location. Each page is one call, charged separately.",
     "credits": 10,
@@ -2196,6 +2269,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "instagram_hashtag",
     "path": "/instagram/hashtag",
+    "group": "instagram",
     "title": "Instagram Hashtag API",
     "description": "The top public posts Instagram shows for a hashtag or keyword (up to 24), with caption, date, plays, media and author, plus related keywords. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Top posts only (Instagram's logged-out popular page): no recent posts and no next page. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged.",
     "credits": 10,
@@ -2219,6 +2293,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "instagram_highlight_viewer",
     "path": "/instagram/highlights",
+    "group": "instagram",
     "title": "Instagram Highlights API",
     "description": "Browse the story highlights of a public Instagram profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Cover links come from Instagram's own servers and may stop working after a while. A private account may show no highlights.",
     "credits": 10,
@@ -2235,6 +2310,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "instagram_location",
     "path": "/instagram/location",
+    "group": "instagram",
     "title": "Instagram Location API",
     "description": "A place on Instagram by its location id: name, category, post count, coordinates, address and about 15 top posts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Top posts only; there is no next page. An unknown id is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged.",
     "credits": 10,
@@ -2251,6 +2327,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "instagram_posts",
     "path": "/instagram/posts",
+    "group": "instagram",
     "title": "Instagram Posts API",
     "description": "A public account's posts, 12 a page with pinned posts first, with caption, type, thumbnail and alt text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Instagram's logged-out grid has no dates or counts; /instagram/reels and /instagram/profile/embed carry counts. A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged. Each page is one call, charged separately.",
     "credits": 10,
@@ -2274,6 +2351,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "instagram_profile_by_id",
     "path": "/instagram/profile/id",
+    "group": "instagram",
     "title": "Instagram Profile by ID API",
     "description": "A public Instagram account looked up by its numeric user id: username, name, bio and links, profile picture, followers, following, post count, verified and private flags, and highlight count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The answer matches the Instagram profile endpoint's, so a username can be read from an id. An unknown id is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged.",
     "credits": 10,
@@ -2290,6 +2368,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "instagram_profile_embed",
     "path": "/instagram/profile/embed",
+    "group": "instagram",
     "title": "Instagram Profile Embed API",
     "description": "A public account's embed widget data: name, followers, post count, verified flag, story flag and its 6 newest posts with likes, comments and dates. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown or hidden account is a 404. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged.",
     "credits": 10,
@@ -2306,6 +2385,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "instagram_profile_viewer",
     "path": "/instagram/profile",
+    "group": "instagram",
     "title": "Instagram Profile API",
     "description": "View the public stats, bio and links of an Instagram profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public information is returned. Private accounts show their public header only. Counts are a snapshot and can differ slightly from the app.",
     "credits": 10,
@@ -2322,6 +2402,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "instagram_reels",
     "path": "/instagram/reels",
+    "group": "instagram",
     "title": "Instagram Reels API",
     "description": "A public account's reels, 12 a page, with plays, likes, comments and pinned flag. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. When Instagram rate-limits every exit we try, the answer is a 502 UPSTREAM_ERROR, which is not charged. Each page is one call, charged separately.",
     "credits": 10,
@@ -2345,6 +2426,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "instagram_username_checker",
     "path": "/instagram/username/check",
+    "group": "instagram",
     "title": "Instagram Username Availability API",
     "description": "See if a visible Instagram account uses a name and who it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public Instagram data at the time of the search. taken is true when a visible account was found. If none is visible, available is null, never true. The name may be free, reserved, deactivated, or used by an account that Instagram hides from logged-out visitors, such as an age-restricted one.",
     "credits": 10,
@@ -2361,6 +2443,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "investing_economic_calendar",
     "path": "/investing/economic-calendar",
+    "group": "investing_com",
     "title": "Investing.com Economic Calendar API",
     "description": "Economic events from Investing.com's calendar: time, country and currency, event and category, importance, reference period, actual, forecast and previous values (with revisions), how the actual compared with the forecast, source and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). from and to are days, both included; the default is today and the next 6 days, and a range can span at most 31 days. Events come in time order; next_cursor is null on the last page. Each page is one call, charged separately. A range with no matching events answers an empty list.",
     "credits": 10,
@@ -2412,6 +2495,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "kleinanzeigen_search",
     "path": "/kleinanzeigen/search",
+    "group": "kleinanzeigen",
     "title": "Kleinanzeigen Search API",
     "description": "Classified ads on Kleinanzeigen (Germany, formerly eBay Kleinanzeigen) by keywords: title, price, location, date, description snippet, photo and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
     "credits": 10,
@@ -2463,6 +2547,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "kwai_post",
     "path": "/kwai/post",
+    "group": "kwai",
     "title": "Kwai Post API",
     "description": "One Kwai post: caption, hashtags, date, views, likes, comments, shares, length, size, cover, video link and author. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The video and cover links are Kwai CDN links: save the file if you need it, do not rely on the link staying valid.",
     "credits": 10,
@@ -2479,6 +2564,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "kwai_posts",
     "path": "/kwai/posts",
+    "group": "kwai",
     "title": "Kwai Posts API",
     "description": "A Kwai account's posts, 20 per page, newest first, with caption, hashtags, date, views, likes, comments, shares, size, cover and video link. Pinned post ids are listed separately, on the first page only. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A private account's posts are answered with an error and are not charged. The video and cover links are Kwai CDN links: save the file if you need it, do not rely on the link staying valid. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -2502,6 +2588,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "kwai_profile",
     "path": "/kwai/profile",
+    "group": "kwai",
     "title": "Kwai Profile API",
     "description": "A Kwai profile: name, bio, avatar, verification, whether it is private, and follower, following, like and post counts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account still returns its profile, with private set to true.",
     "credits": 10,
@@ -2518,6 +2605,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "link_in_bio_page",
     "path": "/linkinbio",
+    "group": "link_in_bio",
     "title": "Link in Bio API",
     "description": "A link-in-bio page from Linktree, Komi, Pillar or link.me: name, bio, avatar, verification, its links and its social profiles, in one shape for all four. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each platform fills different fields: verified is always null on Komi, bio is always null on Pillar, and any page can come back with no links. The platform field says which one answered. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -2534,6 +2622,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "linkedin_ad_library_search",
     "path": "/linkedin/ad-library/search",
+    "group": "linkedin",
     "title": "LinkedIn Ad Library Search API",
     "description": "Ads from LinkedIn's Ad Library for a keyword or advertiser, 24 a page, with advertiser, format, text, headline and images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send keyword, company or both. Each page is one call, charged separately.",
     "credits": 10,
@@ -2592,6 +2681,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "linkedin_company",
     "path": "/linkedin/company",
+    "group": "linkedin",
     "title": "LinkedIn Company API",
     "description": "A public LinkedIn company page: industry, description, website, size, employee and follower counts, headquarters, specialties, locations, recent posts and similar pages. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only what LinkedIn shows logged-out visitors. An unknown company is a 404. logoUrl (also on similarPages and affiliatedPages) and the imageUrl of featuredEmployees are null when LinkedIn has only its grey placeholder. Fetched through residential proxies on our side.",
     "credits": 10,
@@ -2608,6 +2698,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "linkedin_jobs",
     "path": "/linkedin/jobs",
+    "group": "linkedin",
     "title": "LinkedIn Jobs Search API",
     "description": "LinkedIn job listings for a search, 10 a page, with title, company, location, posting date and link. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send at least one of keywords, location, geo_id and company_id. When nothing fits the keywords, LinkedIn sends other jobs instead of an empty list, so check the titles. companyLogoUrl is null when the company has no logo. Fetched through residential proxies on our side. Each page is one call, charged separately.",
     "credits": 10,
@@ -2687,6 +2778,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "linkedin_profile",
     "path": "/linkedin/profile",
+    "group": "linkedin",
     "title": "LinkedIn Profile API",
     "description": "A public LinkedIn profile: name, headline, about, location, followers, current and past roles, education, awards, languages, recent posts and articles. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only what LinkedIn shows logged-out visitors. An unknown profile is a 404. On many profiles LinkedIn hides job titles, employers and schools from logged-out visitors. Hidden job titles, awards and languages are left out. A hidden employer, school or membership has name: null when its years or link are shown, and is left out otherwise. headline, location and about are null when LinkedIn hides them, and missing when the profile has none. about is plain text. imageUrl is null when the profile or article has only LinkedIn's grey placeholder. Fetched through residential proxies on our side.",
     "credits": 10,
@@ -2703,6 +2795,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "linkedin_search_posts",
     "path": "/linkedin/search/posts",
+    "group": "linkedin",
     "title": "LinkedIn Post Search API",
     "description": "Public LinkedIn posts for a keyword, up to 10 a page: link, author with profile link and photo, text, shared title, publish date, likes, comment count and images. Costs 40 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). LinkedIn's own search needs a login, so the posts are found through a search engine: usually 0 to 20 per keyword over the two pages. A keyword with no posts is a normal answer with an empty list and is charged. A post that cannot be read in time is left out of the page. author.image is null when the author has no photo. With a date filter, posts published outside the window (or with no date) are dropped, so a page can hold fewer than limit. Each post page is fetched through residential proxies on our side, which is why this costs more than the other LinkedIn endpoints. Each page is one call, charged separately.",
     "credits": 40,
@@ -2740,6 +2833,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "linkedin_url",
     "path": "/linkedin/url",
+    "group": "linkedin",
     "title": "LinkedIn URL API",
     "description": "Any public LinkedIn profile, company or job link: works out which it is and returns that page's data. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Answers { type, data }: type is profile, company or job; for a profile or company, data matches /linkedin/profile or /linkedin/company, including what is null or left out there. For a job, companyLogoUrl is null when the company has no logo. Post and article links (/posts/, /feed/update/ and /pulse/) are refused with a 400 for now. Fetched through residential proxies on our side.",
     "credits": 10,
@@ -2756,6 +2850,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "olx_offer",
     "path": "/olx/offer",
+    "group": "olx",
     "title": "OLX Offer API",
     "description": "One OLX ad in full: title, price, description, parameters (condition, brand, model and so on), location, seller and all photos. A removed ad is a 404. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send the country the ad is on; an id from another OLX site is a 404.",
     "credits": 10,
@@ -2779,6 +2874,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "olx_search",
     "path": "/olx/search",
+    "group": "olx",
     "title": "OLX Search API",
     "description": "Classified ads on OLX (Poland, Romania, Portugal, Bulgaria, Ukraine, Kazakhstan) by keywords or category: title, price, location, date, seller, photos and link. 40 ads a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query, category_id or both. Each page is one call, charged separately.",
     "credits": 10,
@@ -2837,6 +2933,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "pinterest_board",
     "path": "/pinterest/board",
+    "group": "pinterest",
     "title": "Pinterest Board API",
     "description": "A Pinterest board's details (owner, pin count, followers, sections, cover) and its pins, with a cursor for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Logged-out Pinterest gives these pins an obfuscated e1_ id and no url, so they usually carry no url and an id that /pinterest/pin cannot use. That route needs a pin link from elsewhere. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -2860,6 +2957,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "pinterest_boards",
     "path": "/pinterest/boards",
+    "group": "pinterest",
     "title": "Pinterest Boards API",
     "description": "The boards of a Pinterest user, about 25 per page, with pin counts, followers and cover image. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -2883,6 +2981,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "pinterest_pin",
     "path": "/pinterest/pin",
+    "group": "pinterest",
     "title": "Pinterest Pin API",
     "description": "One Pinterest pin: title, description, image, video, outbound link, saves, comments, pinner and board. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -2899,6 +2998,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "pinterest_profile",
     "path": "/pinterest/profile",
+    "group": "pinterest",
     "title": "Pinterest Profile API",
     "description": "A Pinterest profile: name, about text, avatar, website, follower, following, pin and board counts, and monthly views. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -2915,6 +3015,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "pinterest_search",
     "path": "/pinterest/search",
+    "group": "pinterest",
     "title": "Pinterest Search API",
     "description": "Pins matching a search, about 15 to 25 per page: image, title, description, link, pinner and reaction count, with a cursor for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Logged-out Pinterest gives these pins an obfuscated e1_ id and no url, so they usually carry no url and an id that /pinterest/pin cannot use. That route needs a pin link from elsewhere. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -2938,6 +3039,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "pinterest_topic",
     "path": "/pinterest/topic",
+    "group": "pinterest",
     "title": "Pinterest Topic API",
     "description": "A Pinterest idea topic: followers, breadcrumbs, refinements, related topics, trending searches and related boards. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -2954,6 +3056,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "pinterest_user_pins",
     "path": "/pinterest/user-pins",
+    "group": "pinterest",
     "title": "Pinterest User Pins API",
     "description": "The pins a Pinterest user created, about 25 per page, newest first. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -2977,6 +3080,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "rumble_channel",
     "path": "/rumble/channel",
+    "group": "rumble",
     "title": "Rumble Channel API",
     "description": "A Rumble channel: name, followers, verification and its videos, one page at a time, with length, date, views, likes, dislikes and comments. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. has_next says whether another page exists. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -3000,6 +3104,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "rumble_video",
     "path": "/rumble/video",
+    "group": "rumble",
     "title": "Rumble Video API",
     "description": "One Rumble video: title, channel, length, resolution, thumbnail and embed link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -3016,6 +3121,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "scholar_papers_author",
     "path": "/scholar/papers/author",
+    "group": "research_papers",
     "title": "Researcher Profile API",
     "description": "A researcher's profile: name, affiliations, paper and citation counts, h-index, ORCID and other ids, and their most cited papers. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). An author that cannot be found returns 404 and is not charged. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over the backend's limit the answer is a 502 UPSTREAM_ERROR, over the gateway's a 429 RATE_LIMITED; neither is charged.",
     "credits": 10,
@@ -3039,6 +3145,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "scholar_papers_author_search",
     "path": "/scholar/papers/author/search",
+    "group": "research_papers",
     "title": "Researcher Search API",
     "description": "Find researchers by name: matching author profiles with their id, affiliations, paper and citation counts and h-index. Use the id with Researcher Profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). Returns one page only: there is no offset, so next is always null. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over the backend's limit the answer is a 502 UPSTREAM_ERROR, over the gateway's a 429 RATE_LIMITED; neither is charged.",
     "credits": 10,
@@ -3062,6 +3169,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "scholar_papers_paper",
     "path": "/scholar/papers/paper",
+    "group": "research_papers",
     "title": "Research Paper Details API",
     "description": "One paper in full: title, year, abstract, venue, citation count, open-access PDF link, DOI and other ids, authors, and up to 25 of the papers it cites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). A paper that cannot be found returns 404 and is not charged. The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over the backend's limit the answer is a 502 UPSTREAM_ERROR, over the gateway's a 429 RATE_LIMITED; neither is charged.",
     "credits": 10,
@@ -3078,6 +3186,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "scholar_papers_search",
     "path": "/scholar/papers/search",
+    "group": "research_papers",
     "title": "Research Paper Search API",
     "description": "Search scholarly papers by keywords: title, year, abstract, venue, citation and reference counts, open-access PDF link, DOI and other ids, and authors. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Data comes from OpenAlex (a DOI that OpenAlex lacks is filled in from Crossref), not from Google Scholar. The response fields follow an academic-graph shape (paperId, citationCount, externalIds, authors). Each page is one call, charged separately. total is the number of matches, and next is the offset of the following page (null on the last one). The backend allows 30 requests a minute per IP, and the gateway has its own limit on top. Over the backend's limit the answer is a 502 UPSTREAM_ERROR, over the gateway's a 429 RATE_LIMITED; neither is charged.",
     "credits": 10,
@@ -3122,6 +3231,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "shopify_store",
     "path": "/shopify/store",
+    "group": "shopify",
     "title": "Shopify Store Details API",
     "description": "A Shopify store's details: name, description, domains, shop id, location, currency, product and collection counts, countries it ships to, theme, detected apps, logo and contact details (emails, phones, address, social profiles). Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Parts the store would not give us this time are named in unavailable instead of failing the call. A site that is not a Shopify store is a 404, and a store that blocks us is a 502; neither is charged.",
     "credits": 10,
@@ -3138,6 +3248,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "shopify_store_report",
     "path": "/shopify/store/report",
+    "group": "shopify",
     "title": "Shopify Store Report API",
     "description": "Everything in the store details, plus the technologies the store uses, its SimilarWeb traffic, a catalog summary (price range and median, share on sale, top product types and vendors) and an estimated monthly revenue range with the inputs behind it. Costs 20 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The revenue range is a rough estimate (monthly visits x a 1-3% conversion rate x 1 to 1.5 times the median product price) and is marked low confidence. Parts the store would not give us this time are named in unavailable instead of failing the call. A site that is not a Shopify store is a 404, and a store that blocks us is a 502; neither is charged.",
     "credits": 20,
@@ -3154,6 +3265,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "similarweb_similar_sites",
     "path": "/similarweb/similar-sites",
+    "group": "similarweb",
     "title": "Similar Sites API",
     "description": "Websites similar to a domain, competitors and online shops included: each with similarity score, monthly visits, rank, category and description. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A repeat call within 3 days may be served from our cache. A site SimilarWeb has no data for is a 404, which is not charged.",
     "credits": 10,
@@ -3170,6 +3282,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "similarweb_website",
     "path": "/similarweb/website",
+    "group": "similarweb",
     "title": "SimilarWeb Website Traffic API",
     "description": "A website's traffic from SimilarWeb: monthly visits for the last 3 months with change, bounce rate, pages per visit, visit length, global, country and category rank, traffic sources, top countries, audience, search and social traffic, competitors, company, category and description. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Figures are SimilarWeb's monthly estimates (data_month); a repeat call within 3 days may be served from our cache. A site SimilarWeb has no data for is a 404, which is not charged.",
     "credits": 10,
@@ -3186,6 +3299,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "snapchat_profile_viewer",
     "path": "/snapchat/profile",
+    "group": "snapchat",
     "title": "Snapchat Profile API",
     "description": "See a public Snapchat account's bio, story, highlights and Spotlight videos. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public profiles have details. For an account without one, Snapchat shows the name and nothing else. Private snaps, friends lists and Snap scores are not included. In the API, story and highlights are an empty list when Snapchat shows none, and null when they could not be read, so check for null first. If include names only story, highlights or both, and none of them could be read, you get a 502 that is not charged. In the API, only the newest snap of a story has postedAt, and a story can hold fewer snaps than Snapchat counts. A highlight's snapCount is null when Snapchat lists it without any snaps, or when not all of them could be read. The Spotlight list is the first batch on the profile page (up to about 30 videos). Snapchat leaves out the view count on some of them. In the API, hasMoreHighlights and hasMoreSpotlight say whether the account has any that the answer does not hold. true: it has some and the answer holds none of them. false: Snapchat says it has none. null: Snapchat does not say, which is usual when the answer holds some. We have not seen Snapchat send more than 32 highlights.",
     "credits": 10,
@@ -3209,6 +3323,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "snapchat_spotlight",
     "path": "/snapchat/spotlight",
+    "group": "snapchat",
     "title": "Snapchat Spotlight API",
     "description": "One Snapchat Spotlight video: creator, description, upload date, views, likes, comments, shares, recommends, video and thumbnail links, sound and topics. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The description is Snapchat's own auto-generated summary of the video. The caption and transcript are null when the video has none. An id that does not exist returns 404.",
     "credits": 10,
@@ -3225,6 +3340,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "snapchat_spotlight_comments",
     "path": "/snapchat/spotlight/comments",
+    "group": "snapchat",
     "title": "Snapchat Spotlight Comments API",
     "description": "The comments Snapchat shows a logged-out visitor under a Spotlight video: the total, and the first page (about 20 to 25) with text, author, likes, replies and time. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page is public: later pages are not available without the app, so has_more can be true while there is no way to read on. Author names are Snapchat display names. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -3241,6 +3357,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "soundcloud_artist",
     "path": "/soundcloud/artist",
+    "group": "soundcloud",
     "title": "SoundCloud Artist API",
     "description": "A SoundCloud profile: name, bio, city, avatar, follower, following, track, playlist and like counts, and verification. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -3257,6 +3374,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "soundcloud_track",
     "path": "/soundcloud/track",
+    "group": "soundcloud",
     "title": "SoundCloud Track API",
     "description": "One SoundCloud track: plays, likes, reposts, comments, downloads, genre, tags, length, label, license, release data and the artist. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -3273,6 +3391,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "soundcloud_tracks",
     "path": "/soundcloud/tracks",
+    "group": "soundcloud",
     "title": "SoundCloud Tracks API",
     "description": "An artist's tracks, 20 per page, newest first, with plays, likes, reposts, comments and release data. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -3296,6 +3415,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "spotify_album",
     "path": "/spotify/album",
+    "group": "spotify",
     "title": "Spotify Album API",
     "description": "A Spotify album: name, label, release date, copyright, cover, artists and the track list. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -3312,6 +3432,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "spotify_artist",
     "path": "/spotify/artist",
+    "group": "spotify",
     "title": "Spotify Artist API",
     "description": "A Spotify artist: name, verification, followers, monthly listeners, world rank, biography, images, top cities, links, top tracks and latest release. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). biography is plain text: a link in it keeps its words, not its address. Escape it like any other text when you put it into a web page.",
     "credits": 10,
@@ -3328,6 +3449,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "spotify_episodes",
     "path": "/spotify/episodes",
+    "group": "spotify",
     "title": "Spotify Episodes API",
     "description": "A podcast's episodes, 50 per page, newest first, with title, description, date and length. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Episodes of Spotify-exclusive shows can come back marked restricted. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -3351,6 +3473,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "spotify_playlist",
     "path": "/spotify/playlist",
+    "group": "spotify",
     "title": "Spotify Playlist API",
     "description": "A Spotify playlist: name, description, owner, followers, cover and its tracks, 100 per page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A playlist's description is plain text: a link in it keeps its words, not its address. Escape it like any other text when you put it into a web page. Each page is one call, charged separately.",
     "credits": 10,
@@ -3374,6 +3497,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "spotify_podcast",
     "path": "/spotify/podcast",
+    "group": "spotify",
     "title": "Spotify Podcast API",
     "description": "A Spotify podcast: name, publisher, description, rating and rating count, topics and cover. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -3390,6 +3514,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "spotify_search",
     "path": "/spotify/search",
+    "group": "spotify",
     "title": "Spotify Search API",
     "description": "Search Spotify for tracks, artists, albums, playlists, podcasts and episodes. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A playlist's description is plain text: a link in it keeps its words, not its address. Escape it like any other text when you put it into a web page. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -3420,6 +3545,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "spotify_track",
     "path": "/spotify/track",
+    "group": "spotify",
     "title": "Spotify Track API",
     "description": "One Spotify track: play count, length, explicit flag, track number, artists and album. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). play_count can be null for some tracks.",
     "credits": 10,
@@ -3436,6 +3562,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "telegram_channel",
     "path": "/telegram/channel",
+    "group": "telegram",
     "title": "Telegram Channel API",
     "description": "A public Telegram channel: title, description, photo, exact subscriber count and verification. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public channels with a web preview work.",
     "credits": 10,
@@ -3452,6 +3579,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "telegram_post",
     "path": "/telegram/post",
+    "group": "telegram",
     "title": "Telegram Post API",
     "description": "One post of a public channel: text, date, views (the rounded figure Telegram shows, with views_text), author, forwarded-from, reply, media and link preview. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -3468,6 +3596,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "telegram_posts",
     "path": "/telegram/posts",
+    "group": "telegram",
     "title": "Telegram Posts API",
     "description": "A public channel's newest posts, 20 per page, with text, date, views, media and link preview. Views are the rounded figure Telegram shows (like \"2.49M\"), and views_text holds that text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -3491,6 +3620,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "threads_post",
     "path": "/threads/post",
+    "group": "threads",
     "title": "Threads Post API",
     "description": "One Threads post with its text, time, counts, images, videos and link, plus the first page of replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page of replies; has_more_replies says whether there are more. A deleted or unknown post is a 404.",
     "credits": 10,
@@ -3507,6 +3637,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "threads_posts",
     "path": "/threads/posts",
+    "group": "threads",
     "title": "Threads Posts API",
     "description": "A public Threads profile and its latest posts (about 15 to 25) with text, time, likes, replies, reposts, quotes, images, videos and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Threads shows logged-out visitors only the latest 15 to 25 posts or so, so there is no next page. A private account returns the profile with no posts.",
     "credits": 10,
@@ -3523,6 +3654,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "threads_profile",
     "path": "/threads/profile",
+    "group": "threads",
     "title": "Threads Profile API",
     "description": "A public Threads profile: name, bio, bio links, follower count, verified and private flags, and profile picture. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown account is a 404.",
     "credits": 10,
@@ -3539,6 +3671,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "threads_search",
     "path": "/threads/search",
+    "group": "threads",
     "title": "Threads Search API",
     "description": "Top Threads posts for a keyword, with author, text, time, counts and media. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Top results only: Threads gives logged-out visitors no recent tab and no next page.",
     "credits": 10,
@@ -3555,6 +3688,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_ads_advertisers",
     "path": "/tiktok/ads/advertisers",
+    "group": "tiktok",
     "title": "TikTok Ad Library Advertisers API",
     "description": "Advertisers in TikTok's Ad Library whose name matches a search, with their advertiser ids. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). TikTok's Ad Library covers ads shown in the EU, EEA, UK, Switzerland, Turkey and Brazil only.",
     "credits": 10,
@@ -3578,6 +3712,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_ads_search",
     "path": "/tiktok/ads/search",
+    "group": "tiktok",
     "title": "TikTok Ad Library Search API",
     "description": "Ads from TikTok's Ad Library matching a keyword or advertiser, newest shown first, 12 a page, with advertiser, caption, first and last shown dates, reach, videos and images. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Leave query out for every ad in the region. The first call in a while can take up to about a minute (it opens a new Ad Library session); later ones take about 3 seconds. TikTok's Ad Library covers ads shown in the EU, EEA, UK, Switzerland, Turkey and Brazil only. Runs a real browser on our side. When every browser is busy the answer is a 502 UPSTREAM_ERROR, which is not charged. Each page is one call, charged separately.",
     "credits": 10,
@@ -3615,6 +3750,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_collections",
     "path": "/tiktok/collections",
+    "group": "tiktok",
     "title": "TikTok Collections API",
     "description": "A public TikTok account's public collections (saved-video folders) with name, video count, cover and link, 20 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. Each page is one call, charged separately.",
     "credits": 10,
@@ -3638,6 +3774,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_comment_replies",
     "path": "/tiktok/comments/replies",
+    "group": "tiktok",
     "title": "TikTok Comment Replies API",
     "description": "Replies to one TikTok comment with text, time, likes and author, up to 50 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
     "credits": 10,
@@ -3675,6 +3812,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_comments",
     "path": "/tiktok/comments",
+    "group": "tiktok",
     "title": "TikTok Comments API",
     "description": "Comments on a TikTok video with text, time, likes, reply count, language and author, up to 50 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or video_id. For a photo post send video_id: its /photo/ link is refused. An unknown video, or one with comments turned off, answers an empty list. Each page is one call, charged separately.",
     "credits": 10,
@@ -3712,6 +3850,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_engagement_rate_calculator",
     "path": "/tiktok/engagement",
+    "group": "tiktok",
     "title": "TikTok Engagement Rate API",
     "description": "See an account's engagement rate from its recent videos. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The rate uses only the latest 10 videos, so a recent viral or flop video moves it a lot. Very large accounts often have a low rate by followers but a high rate by views, so read both numbers. Only public data is used.",
     "credits": 10,
@@ -3728,6 +3867,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_hashtag",
     "path": "/tiktok/hashtag",
+    "group": "tiktok",
     "title": "TikTok Hashtag API",
     "description": "A TikTok hashtag's video and view counts plus about 30 to 60 of its top videos, with stats, author and music. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Usually takes 15 to 30 seconds. An unknown hashtag is a 404. Runs a real browser on our side. When every browser is busy the answer is a 502 UPSTREAM_ERROR, which is not charged.",
     "credits": 10,
@@ -3744,6 +3884,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_live",
     "path": "/tiktok/live",
+    "group": "tiktok",
     "title": "TikTok LIVE API",
     "description": "Whether a TikTok account is live now, with its room id, title, start time and viewer counts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Stream links are not included. An unknown account is a 404.",
     "credits": 10,
@@ -3760,6 +3901,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_playlists",
     "path": "/tiktok/playlists",
+    "group": "tiktok",
     "title": "TikTok Playlists API",
     "description": "A public TikTok account's playlists with name, video count, cover and link, 20 a page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. Each page is one call, charged separately.",
     "credits": 10,
@@ -3783,6 +3925,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_profile_region",
     "path": "/tiktok/profile/region",
+    "group": "tiktok",
     "title": "TikTok Profile Region API",
     "description": "The country a TikTok account posts from, read from its newest posts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). TikTok publishes no account region: this is the country the newest post was created in (up to 3 posts are tried). region can be null. A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged.",
     "credits": 10,
@@ -3799,6 +3942,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_profile_videos",
     "path": "/tiktok/profile/videos",
+    "group": "tiktok",
     "title": "TikTok Profile Videos API",
     "description": "A public TikTok account's videos, newest first, 15 a page, with stats, hashtags, music and video details. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A private account is a 502 UPSTREAM_ERROR and an unknown one a 404; neither is charged. Each page is one call, charged separately.",
     "credits": 10,
@@ -3822,6 +3966,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_profile_viewer",
     "path": "/tiktok/profile",
+    "group": "tiktok",
     "title": "TikTok Profile API",
     "description": "View the public stats, bio and link of a TikTok profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public information is returned. A private account shows its counts and bio, but not its videos. Follower and like totals are exact. TikTok rounds the larger counts on single videos (4.2M), so averages are approximate. Counts are a snapshot and can differ slightly from the app.",
     "credits": 10,
@@ -3838,6 +3983,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_search_suggestions",
     "path": "/tiktok/search/suggestions",
+    "group": "tiktok",
     "title": "TikTok Search Suggestions API",
     "description": "The search-box suggestions TikTok shows for a keyword. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -3854,6 +4000,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_search_users",
     "path": "/tiktok/search/users",
+    "group": "tiktok",
     "title": "TikTok User Search API",
     "description": "The first 10 TikTok accounts for a search, with followers, likes, bio and verified status. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Logged-out TikTok shows only the first 10 accounts, so there is no next page. Runs a real browser on our side. When every browser is busy the answer is a 502 UPSTREAM_ERROR, which is not charged.",
     "credits": 10,
@@ -3870,6 +4017,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_transcript",
     "path": "/tiktok/transcript",
+    "group": "tiktok",
     "title": "TikTok Transcript API",
     "description": "Get the spoken words of any TikTok video as text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when TikTok has captions for the video. Videos with no speech or no captions return nothing. Auto-generated captions can contain mistakes. Photo posts and private videos have no transcript.",
     "credits": 10,
@@ -3886,6 +4034,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "tiktok_username_checker",
     "path": "/tiktok/username/check",
+    "group": "tiktok",
     "title": "TikTok Username Availability API",
     "description": "See if a visible TikTok account uses a name and who it is. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Results come from public TikTok data at the time of the search. taken is true when a visible account was found. If none is visible, available is null, never true. The name may be free, reserved, banned, or used by an account that TikTok does not show to logged-out visitors. When TikTok shows no account and does not say why, the answer is a 404 with the code UPSTREAM_NOT_FOUND, not charged. It does not mean that the name is free.",
     "credits": 10,
@@ -3902,6 +4051,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "twitch_channel",
     "path": "/twitch/channel",
+    "group": "twitch",
     "title": "Twitch Channel API",
     "description": "A Twitch channel: name, bio, avatar, banner, followers, partner and affiliate status, social links and, when live, the stream title, game and viewers. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). socials can be null: Twitch's integrity check fails from a datacenter IP, and the rest of the profile still comes back.",
     "credits": 10,
@@ -3918,6 +4068,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "twitch_clip",
     "path": "/twitch/clip",
+    "group": "twitch",
     "title": "Twitch Clip API",
     "description": "One Twitch clip: title, views, length, date, language, thumbnail, broadcaster, who clipped it, game and the video it came from. No transcript. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -3934,6 +4085,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "twitch_schedule",
     "path": "/twitch/schedule",
+    "group": "twitch",
     "title": "Twitch Schedule API",
     "description": "A channel's scheduled streams: title, start and end, categories and whether each is cancelled. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). has_schedule is false when the channel has no schedule. That answer is still charged 10 credits.",
     "credits": 10,
@@ -3950,6 +4102,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "twitch_videos",
     "path": "/twitch/videos",
+    "group": "twitch",
     "title": "Twitch Videos API",
     "description": "A channel's newest past broadcasts, highlights and uploads with title, date, length, views, game and thumbnail. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100 of the newest videos. has_more says whether older ones exist. A successful answer with nothing in it (for example an account with no posts) is still charged 10 credits.",
     "credits": 10,
@@ -3973,6 +4126,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "twitter_profile",
     "path": "/twitter/profile",
+    "group": "x_twitter",
     "title": "X (Twitter) Profile API",
     "description": "A public X account: name, bio, location, website, avatar, banner, follower, following, post, like and media counts, verified and private flags, join date and pinned post ids. No X account needed. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send username or url. An unknown or suspended account is a 404.",
     "credits": 10,
@@ -3996,6 +4150,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "twitter_tweet",
     "path": "/twitter/tweet",
+    "group": "x_twitter",
     "title": "X (Twitter) Post API",
     "description": "One X post: text, time, language, author, likes, reply count, hashtags, mentions, links, photos and videos (with the MP4 link), and the quoted or reposted post. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or tweet_id. A deleted or private post is a 404. View and repost counts are not in this answer; the posts endpoint has them. For a repost, reposted holds the original post with its own text, author, media and counts. The repost's own text starts with RT and its own counts are 0. For any other post reposted is null.",
     "credits": 10,
@@ -4019,6 +4174,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "twitter_tweets",
     "path": "/twitter/tweets",
+    "group": "x_twitter",
     "title": "X (Twitter) Posts API",
     "description": "Posts by an X account: text, date, likes, replies, reposts, views, reply/repost/quote flags, hashtags and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send username or url. Reposts are included (isRetweet is true). For many accounts X gives logged-out visitors older, well-known posts instead of the newest ones. Check each post's date.",
     "credits": 10,
@@ -4049,6 +4205,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "vinted_search",
     "path": "/vinted/search",
+    "group": "vinted",
     "title": "Vinted Search API",
     "description": "Items for sale on Vinted for a search on one country site: title, link, price with and without the buyer fee, currency, brand, size, condition, favourites, images and seller, plus the total count and paging. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query, category_ids or brand_ids. Vinted shows at most 960 results per search; narrow it by price, brand or category to see others. Each page is one call, charged separately. Prices are in the country site's currency; total_price adds Vinted's buyer protection fee. No matches answers an empty list.",
     "credits": 10,
@@ -4142,6 +4299,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "vinted_seller",
     "path": "/vinted/seller",
+    "group": "vinted",
     "title": "Vinted Seller API",
     "description": "A Vinted member's profile: username, business flag, verification, rating and review counts, items for sale, sold and bought, followers, location, last activity, holiday mode, bundle discounts, about text and photo. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown member id is a 404, which is not charged.",
     "credits": 10,
@@ -4165,6 +4323,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "vinted_seller_items",
     "path": "/vinted/seller/items",
+    "group": "vinted",
     "title": "Vinted Seller Items API",
     "description": "The items a Vinted member has for sale on one country site, with the same fields as search, plus the total count and paging. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Items are listed per country site; a seller with no items on the asked site gets an empty list with a note naming their country. Each page is one call, charged separately. Prices are in the country site's currency; total_price adds Vinted's buyer protection fee. An unknown member id is a 404, which is not charged.",
     "credits": 10,
@@ -4202,6 +4361,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "walmart_keyword_tool",
     "path": "/walmart/autocomplete",
+    "group": "walmart",
     "title": "Walmart Autocomplete API",
     "description": "See the searches Walmart suggests as shoppers type. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Suggestions show what is popular, not how many searches happen. Results can differ over time.",
     "credits": 10,
@@ -4218,6 +4378,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "walmart_product",
     "path": "/walmart/product",
+    "group": "walmart",
     "title": "Walmart Product API",
     "description": "A Walmart product's details: title, brand, price, stock, images, rating, review count, seller, UPC and description, plus its rating breakdown and top reviews. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -4234,6 +4395,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "walmart_product_search",
     "path": "/walmart/search",
+    "group": "walmart",
     "title": "Walmart Product Search API",
     "description": "Search Walmart and compare products by price and rating. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of results per search. Prices and stock change often, and some listings show a price range or no price. Walmart sometimes blocks a lookup. If you see an error, try again.",
     "credits": 10,
@@ -4250,6 +4412,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "walmart_reviews",
     "path": "/walmart/reviews",
+    "group": "walmart",
     "title": "Walmart Reviews API",
     "description": "Reviews of a Walmart product: overall rating, review count, rating breakdown, the top positive and negative review, and a page of reviews. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -4266,6 +4429,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "website_traffic_checker",
     "path": "/seo/website-traffic",
+    "group": "seo",
     "title": "Website Traffic API",
     "description": "Estimate a site's organic search traffic and ranking keywords. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). These are estimates built from the keywords a site ranks for. They are not the site's own analytics. The estimate is for searches in the United States. A site whose visitors are mostly elsewhere can look smaller than it is. \"No data\" means the data has no ranking keywords for the domain, not that the site has no visitors. New sites, small sites and domains that do not exist all get the same answer.",
     "credits": 10,
@@ -4282,6 +4446,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "weibo_comments",
     "path": "/weibo/comments",
+    "group": "weibo",
     "title": "Weibo Comments API",
     "description": "Comments on a Weibo post: text, author, time and like count, with a cursor for the next page. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
     "credits": 10,
@@ -4305,6 +4470,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "weibo_post",
     "path": "/weibo/post",
+    "group": "weibo",
     "title": "Weibo Post API",
     "description": "One Weibo post: text, author, time, repost, comment and like counts, images, posting app and region. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -4321,6 +4487,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "weibo_profile",
     "path": "/weibo/profile",
+    "group": "weibo",
     "title": "Weibo Profile API",
     "description": "A Weibo user's public profile: name, bio, location, gender, follower, following and post counts, verification, avatar and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send uid or screen_name; uid wins when both are sent.",
     "credits": 10,
@@ -4344,6 +4511,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "weibo_trending",
     "path": "/weibo/trending",
+    "group": "weibo",
     "title": "Weibo Trending API",
     "description": "Weibo's hot search list right now: rank, topic, heat score, label and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -4352,6 +4520,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "x_video_transcript",
     "path": "/twitter/transcript",
+    "group": "x_twitter",
     "title": "X Video Transcript API",
     "description": "Get the spoken words of any X video as text. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when X has captions for the video. Many videos have none. For a repost, the transcript is of the original post's video, and reposted names that post (tweetId, url, author, description). For any other post reposted is null. Auto-generated captions can contain mistakes. Posts without a video, and private accounts, have no transcript.",
     "credits": 10,
@@ -4368,6 +4537,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "yahoo_finance_chart",
     "path": "/yahoo-finance/chart",
+    "group": "yahoo_finance",
     "title": "Yahoo Finance Chart API",
     "description": "Price history for one ticker: open, high, low, close, adjusted close and volume per point, for a range and interval you choose, plus the name, currency, exchange and current price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo keeps minute data only for recent days: interval 1m works with range 1d or 5d, and a longer range fails (502, not charged). For long ranges with a short interval Yahoo may return a coarser interval; the interval field in the answer says which. An unknown ticker is a 404.",
     "credits": 10,
@@ -4398,6 +4568,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "yahoo_finance_quote",
     "path": "/yahoo-finance/quote",
+    "group": "yahoo_finance",
     "title": "Yahoo Finance Quote API",
     "description": "Live quotes for up to 50 tickers (stocks, ETFs, indexes, currencies, crypto): price, change, day range, volume, pre- and after-market price, market cap, 52-week range, averages, P/E, EPS, dividend, analyst rating and earnings date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Unknown tickers are listed in not_found. A call where every ticker is unknown is a 404 and is not charged.",
     "credits": 10,
@@ -4414,6 +4585,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "yahoo_finance_search",
     "path": "/yahoo-finance/search",
+    "group": "yahoo_finance",
     "title": "Yahoo Finance Search API",
     "description": "Tickers and news matching a company name or ticker: symbol, name, type, exchange, sector and industry, plus recent news with publisher, link, time and related tickers. Up to 10 of each. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -4430,6 +4602,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "yelp_business",
     "path": "/yelp/business",
+    "group": "yelp",
     "title": "Yelp Business API",
     "description": "A Yelp business's details: rating, review count, price range, categories, address, phone, website, open now and opening hours. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). An unknown business is a 404.",
     "credits": 10,
@@ -4446,6 +4619,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "yelp_reviews",
     "path": "/yelp/reviews",
+    "group": "yelp",
     "title": "Yelp Reviews API",
     "description": "Reviews of a Yelp business, 20 a page, with rating, text, date, language, reviewer stats and photos. Sort them or filter by a keyword. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A business with no reviews answers an empty list. Each page is one call, charged separately.",
     "credits": 10,
@@ -4483,6 +4657,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "yelp_search",
     "path": "/yelp/search",
+    "group": "yelp",
     "title": "Yelp Search API",
     "description": "Yelp businesses for a search and location: name, rating, review count, price range, categories, address, neighbourhoods and photo. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). One page of up to 25 businesses; there is no next page.",
     "credits": 10,
@@ -4513,6 +4688,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_banner_downloader",
     "path": "/youtube/channel/banner",
+    "group": "youtube",
     "title": "YouTube Channel Banner API",
     "description": "Get a channel's full-size banner and profile picture. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Channels without a banner show only the profile picture. Some channels use a video as their banner. We link the video, because YouTube has no banner image then. Images belong to the channel owner. Use them only as the owner allows.",
     "credits": 10,
@@ -4529,6 +4705,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_channel_id_finder",
     "path": "/youtube/resolve",
+    "group": "youtube",
     "title": "YouTube Channel ID API",
     "description": "Turn a YouTube @handle into the channel ID. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Needs a channel handle (starting with @) or a link that contains one. Channels that have no handle cannot be looked up this way.",
     "credits": 10,
@@ -4545,6 +4722,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_channel_playlists",
     "path": "/youtube/channel/playlists",
+    "group": "youtube",
     "title": "YouTube Channel Playlists API",
     "description": "A channel's playlists: id, title, link, type, video count and thumbnail, plus a continuation_token for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send channel_id or continuation. Each page is one call, charged separately.",
     "credits": 10,
@@ -4568,6 +4746,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_channel_posts",
     "path": "/youtube/channel/posts",
+    "group": "youtube",
     "title": "YouTube Channel Posts API",
     "description": "A channel's community posts: text, links, date, likes, comment count and the attached images, video or poll, plus a continuation_token for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send channel_id or continuation. Each page is one call, charged separately.",
     "credits": 10,
@@ -4591,6 +4770,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_channel_search",
     "path": "/youtube/channel/search",
+    "group": "youtube",
     "title": "YouTube Channel Search API",
     "description": "Videos on one channel matching a search: id, title, views, date, length and thumbnail, plus a continuation_token for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send channel_id and query, or continuation. With continuation, the other params are ignored: the token carries them. Each page is one call, charged separately.",
     "credits": 10,
@@ -4621,6 +4801,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_channel_videos",
     "path": "/youtube/channel/videos",
+    "group": "youtube",
     "title": "YouTube Channel Videos API",
     "description": "Every upload on a channel's Videos, Shorts or Live tab, newest, most popular or oldest first: id, title, views, date, length and thumbnail, plus a continuation_token for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send channel_id or continuation. With continuation, the other params are ignored: the token carries them. Each page is one call, charged separately.",
     "credits": 10,
@@ -4658,6 +4839,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_channel_viewer",
     "path": "/youtube/channel",
+    "group": "youtube",
     "title": "YouTube Channel API",
     "description": "See a channel's subscribers, views, video count and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only public information is returned. Hidden subscriber counts show as unavailable. YouTube rounds large counts, so figures are close but not exact.",
     "credits": 10,
@@ -4674,6 +4856,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_comment_extractor",
     "path": "/youtube/comments",
+    "group": "youtube",
     "title": "YouTube Comments API",
     "description": "Read the top comments of any YouTube video with likes and replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A video with comments turned off gives an error that says so. The API does not charge for it.",
     "credits": 10,
@@ -4697,6 +4880,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_comment_replies",
     "path": "/youtube/comments/replies",
+    "group": "youtube",
     "title": "YouTube Comment Replies API",
     "description": "The replies to one YouTube comment: text, date, likes and the replier's channel, plus a next_page_token for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
     "credits": 10,
@@ -4713,6 +4897,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_frames",
     "path": "/youtube/frames",
+    "group": "youtube",
     "title": "YouTube Video Frames API",
     "description": "Links to a video's sampled frames (YouTube's storyboard sheets) with each frame's position and time, to read what is on screen. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Frames are small (about 160x90), one every few seconds.",
     "credits": 10,
@@ -4729,6 +4914,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_hashtag",
     "path": "/youtube/hashtag",
+    "group": "youtube",
     "title": "YouTube Hashtag API",
     "description": "Videos or Shorts under a YouTube hashtag, with the hashtag's video and channel counts, plus a continuation for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send tag or continuation. With continuation, the other params are ignored: the token carries them. Each page is one call, charged separately.",
     "credits": 10,
@@ -4759,6 +4945,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_playlist",
     "path": "/youtube/playlist",
+    "group": "youtube",
     "title": "YouTube Playlist API",
     "description": "The videos in a YouTube playlist: position, id, title, channel, views, length and thumbnail, plus a continuation_token for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send playlist_id or continuation. A playlist that does not exist or is private returns 404 and is not charged. Each page is one call, charged separately.",
     "credits": 10,
@@ -4782,6 +4969,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_post",
     "path": "/youtube/post",
+    "group": "youtube",
     "title": "YouTube Community Post API",
     "description": "One YouTube community post: text, links, date, exact like and comment counts, attached images, video or poll, and its author. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send url or id.",
     "credits": 10,
@@ -4805,6 +4993,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_search",
     "path": "/youtube/search",
+    "group": "youtube",
     "title": "YouTube Search API",
     "description": "YouTube videos or channels matching a search: title, link, video id, channel, date, views, length, description and thumbnail, plus a continuation_token for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send query or continuation. With continuation, limit still applies. The token goes on with YouTube's next page, so results that a smaller limit left out are skipped. Each page is one call, charged separately.",
     "credits": 10,
@@ -4863,6 +5052,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_search_suggestions",
     "path": "/youtube/search/suggestions",
+    "group": "youtube",
     "title": "YouTube Search Suggestions API",
     "description": "The searches YouTube suggests as someone types: up to 10 suggestions for the words given. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,
@@ -4893,6 +5083,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_shorts_trending",
     "path": "/youtube/shorts/trending",
+    "group": "youtube",
     "title": "YouTube Trending Shorts API",
     "description": "The Shorts YouTube's logged-out feed shows now: id, title, channel, views, likes, date, length and category, plus a continuation for more. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately.",
     "credits": 10,
@@ -4916,6 +5107,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_tag_extractor",
     "path": "/youtube/video",
+    "group": "youtube",
     "title": "YouTube Tags API",
     "description": "See the tags and keywords any YouTube video uses. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Tags are only shown when the creator added them. Many videos have none. Tags are a small signal for YouTube search. Title, description and viewer behavior matter far more.",
     "credits": 10,
@@ -4932,6 +5124,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_transcript",
     "path": "/youtube/transcript",
+    "group": "youtube",
     "title": "YouTube Transcript API",
     "description": "Convert any YouTube video to a transcript with timestamps. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A transcript exists only when the video has captions, written by the creator or generated by YouTube. Private videos and videos with captions turned off return no transcript. Auto-generated captions can contain mistakes, especially with names and technical terms. language in the answer says which captions you got. A code without a region also finds a regional one: en can give en-GB. A code with a region is exact: pt-BR never gives pt-PT. For Chinese, send the full code, such as zh-CN or zh-TW. The answer and the 404 use YouTube's own codes: he works for Hebrew, but YouTube calls it iw. Captions with exactly the code you send come first, then regional ones. Among those, captions the creator added come before automatic ones (isAutoGenerated), then YouTube's order counts. Captions are not translated: you get the languages the video has.",
     "credits": 10,
@@ -4955,6 +5148,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_transcript_languages",
     "path": "/youtube/transcript/languages",
+    "group": "youtube",
     "title": "YouTube Transcript Languages API",
     "description": "The caption languages a YouTube video has, including auto-generated ones. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send a code from this list as language to /youtube/transcript, without \"(auto-generated)\": for \"en (auto-generated)\" send en. When a language has both, the transcript is the one the creator added.",
     "credits": 10,
@@ -4971,6 +5165,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_video_dislikes",
     "path": "/youtube/video/dislikes",
+    "group": "youtube",
     "title": "YouTube Dislikes API",
     "description": "Estimated likes and dislikes of a YouTube video, with rating and view count, from Return YouTube Dislike. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). YouTube no longer publishes dislikes: the numbers are estimates.",
     "credits": 10,
@@ -4987,6 +5182,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "youtube_video_sponsors",
     "path": "/youtube/video/sponsors",
+    "group": "youtube",
     "title": "YouTube Video Sponsors API",
     "description": "Whether a YouTube video is marked as paid promotion, the sponsors its description suggests, the products tagged in it, its merch shelf and its description links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
     "credits": 10,

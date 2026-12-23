@@ -7,7 +7,9 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 
 import { DEFAULT_API_URL, callEndpoint } from "./call.js";
-import { type Endpoint, endpoints } from "./endpoints.generated.js";
+import type { Endpoint } from "./endpoints.generated.js";
+import { registerSearchTools } from "./search.js";
+import { SelectionError, readSetting, selectTools } from "./select.js";
 import { version } from "./version.js";
 
 /** The tool's input shape, built from the endpoint's own parameter list (all parameters are short strings). */
@@ -22,9 +24,16 @@ function inputShape(endpoint: Endpoint) {
   return shape;
 }
 
-export function buildServer(apiKey = process.env.SCRAPINGRABBIT_API_KEY, baseUrl = process.env.SCRAPINGRABBIT_API_URL ?? DEFAULT_API_URL) {
+export function buildServer(apiKey = process.env.SCRAPINGRABBIT_API_KEY, baseUrl = process.env.SCRAPINGRABBIT_API_URL ?? DEFAULT_API_URL, selection = selectTools(undefined)) {
   const server = new McpServer({ name: "scrapingrabbit", version });
-  for (const endpoint of endpoints) {
+  const call = async (endpoint: Endpoint, args: Record<string, unknown>) => {
+    const result = await callEndpoint(endpoint, args, apiKey, baseUrl);
+    // The note is a block of its own, so the first one stays plain JSON.
+    const texts = result.note ? [result.text, result.note] : [result.text];
+    return { content: texts.map((text) => ({ type: "text" as const, text })), isError: !result.ok };
+  };
+  if (selection.search) registerSearchTools(server, inputShape, call);
+  for (const endpoint of selection.direct) {
     server.registerTool(
       endpoint.name,
       {
@@ -34,12 +43,7 @@ export function buildServer(apiKey = process.env.SCRAPINGRABBIT_API_KEY, baseUrl
         inputSchema: inputShape(endpoint),
         annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
       },
-      async (args: Record<string, unknown>) => {
-        const result = await callEndpoint(endpoint, args, apiKey, baseUrl);
-        // The note is a block of its own, so the first one stays plain JSON.
-        const texts = result.note ? [result.text, result.note] : [result.text];
-        return { content: texts.map((text) => ({ type: "text" as const, text })), isError: !result.ok };
-      },
+      (args: Record<string, unknown>) => call(endpoint, args),
     );
   }
   return server;
@@ -48,5 +52,13 @@ export function buildServer(apiKey = process.env.SCRAPINGRABBIT_API_KEY, baseUrl
 // Run as a program (not when imported): serve over stdio. npm starts a bin through a symlink, so compare real paths;
 // comparing the raw argv path would silently never start the server when installed.
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  await buildServer().connect(new StdioServerTransport());
+  try {
+    const selection = selectTools(readSetting(process.argv.slice(2), process.env));
+    await buildServer(undefined, undefined, selection).connect(new StdioServerTransport());
+  } catch (error) {
+    if (!(error instanceof SelectionError)) throw error;
+    // stdout belongs to the protocol. Apps show stderr in their MCP log.
+    process.stderr.write(`scrapingrabbit-mcp did not start (SCRAPINGRABBIT_TOOLS or --tools). ${error.message}\n`);
+    process.exitCode = 2;
+  }
 }
