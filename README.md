@@ -65,7 +65,7 @@ gemini extensions install https://github.com/scrapingrabbit/scrapingrabbit-mcp
 
 Gemini CLI asks for your API key once and keeps it in the system keychain. The extension pins the npm version of its release, so `gemini extensions update scrapingrabbit` moves you to the next one.
 
-Gemini CLI sends every tool of a server with each request, and [Google Cloud's reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/function-calling) names 128 as the most a request can hold. So the extension loads three tools that find, describe and call every endpoint (see [Load fewer tools](#load-fewer-tools)). To choose platforms instead, add this to `~/.gemini/settings.json`. `all` gives you every tool:
+Gemini CLI sends every tool of a server with each request, and [Google Cloud's reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/function-calling) names 128 as the most a request can hold. So the extension loads three tools that find, describe and call every endpoint, which takes two more steps per call (see [Load fewer tools](#load-fewer-tools)). To choose platforms instead, add this to `~/.gemini/settings.json`. `all` gives you every tool:
 
 ```json
 {
@@ -120,6 +120,8 @@ claude mcp add scrapingrabbit --scope user --env 'SCRAPINGRABBIT_API_KEY=${SCRAP
 ```
 
 **GitHub Copilot CLI:** its documentation (read on December 23, 2026) says that it [looks tools up on demand](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/tool-search) with current Claude models and with GPT-5.4 or later. With any other model it loads every tool, so choose a shorter list there.
+
+**Cline and Zed:** both send every tool that is switched on with each request (checked on December 23, 2026 in the Cline command line 3.0.77 and the source of Zed 1.33.0). Set `SCRAPINGRABBIT_TOOLS` to `search` there, or choose platforms. [Setup for both](https://scrapingrabbit.com/integrations/mcp)
 
 **Cursor (now Grok Build)**, in `~/.cursor/mcp.json`:
 
