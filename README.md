@@ -22,7 +22,39 @@ Node 18 or newer. The server reads your key from the `SCRAPINGRABBIT_API_KEY` en
 ### Claude Code
 
 ```bash
-claude mcp add scrapingrabbit --env SCRAPINGRABBIT_API_KEY=sr_live_your_key -- npx -y scrapingrabbit-mcp
+claude mcp add scrapingrabbit --scope user --env 'SCRAPINGRABBIT_API_KEY=${SCRAPINGRABBIT_API_KEY}' -- npx -y scrapingrabbit-mcp
+```
+
+Set `SCRAPINGRABBIT_API_KEY` in your shell first. With the single quotes, Claude Code saves the variable's name, not your key.
+
+### Codex
+
+Add this at the end of `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.scrapingrabbit]
+command = "npx"
+args = ["-y", "scrapingrabbit-mcp"]
+env_vars = ["SCRAPINGRABBIT_API_KEY"]
+```
+
+### OpenCode
+
+Add this to `~/.config/opencode/opencode.json`:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "scrapingrabbit": {
+        "type": "local",
+        "command": ["npx", "-y", "scrapingrabbit-mcp"],
+        "environment": { "SCRAPINGRABBIT_API_KEY": "{env:SCRAPINGRABBIT_API_KEY}" }
+      }
+    }
+  }
+}
 ```
 
 ### Gemini CLI
@@ -33,9 +65,11 @@ gemini extensions install https://github.com/scrapingrabbit/scrapingrabbit-mcp
 
 Gemini CLI asks for your API key once and keeps it in the system keychain. The extension pins the npm version of its release, so `gemini extensions update scrapingrabbit` moves you to the next one.
 
-### Claude Desktop, Cursor, Windsurf and other clients
+Since June 18, 2026, free, Google AI Pro and Google AI Ultra accounts use Antigravity CLI instead of Gemini CLI.
 
-Add this to the client's MCP config (for Claude Desktop, `claude_desktop_config.json`):
+### Claude Desktop, Cursor (now Grok Build) and Windsurf (now Devin Desktop)
+
+Add this to the app's MCP config and replace `YOUR_API_KEY` with your key. Use only this file in your home folder: a project file ends up in git, and your key with it. The file is `claude_desktop_config.json` for Claude Desktop, `~/.cursor/mcp.json` for Cursor (now Grok Build) and `~/.config/devin/mcp_config.json` for Windsurf (now Devin Desktop).
 
 ```json
 {
@@ -43,11 +77,13 @@ Add this to the client's MCP config (for Claude Desktop, `claude_desktop_config.
     "scrapingrabbit": {
       "command": "npx",
       "args": ["-y", "scrapingrabbit-mcp"],
-      "env": { "SCRAPINGRABBIT_API_KEY": "sr_live_your_key" }
+      "env": { "SCRAPINGRABBIT_API_KEY": "YOUR_API_KEY" }
     }
   }
 }
 ```
+
+Help with setup, and steps for more apps as we test them: https://scrapingrabbit.com/integrations/mcp
 
 ## Command line
 

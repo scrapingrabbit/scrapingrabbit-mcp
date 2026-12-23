@@ -6,6 +6,15 @@ export const CALL_TIMEOUT_MS = 90_000;
 /** Large answers (a long transcript) are cut here so one call cannot flood the agent's context. */
 export const MAX_RESPONSE_CHARS = 60_000;
 
+/**
+ * True for the sample text from a setup guide (YOUR_API_KEY, sr_live_your_key), and for a variable the app did not fill
+ * in ("${SCRAPINGRABBIT_API_KEY}", "{env:...}", "$SCRAPINGRABBIT_API_KEY"). A real key is
+ * sr_live_ and 43 random characters from A-Z, a-z, 0-9, "-" and "_", so it can never match.
+ */
+export function isSampleKey(key: string): boolean {
+  return /^(sr_live_)?your[-_ ]?(api[-_ ]?)?key$|[${]/i.test(key);
+}
+
 export interface CallResult {
   ok: boolean;
   text: string;
@@ -28,6 +37,9 @@ export function buildUrl(endpoint: Endpoint, args: Record<string, unknown>, base
 export async function callEndpoint(endpoint: Endpoint, args: Record<string, unknown>, apiKey: string | undefined, baseUrl = DEFAULT_API_URL, maxChars = MAX_RESPONSE_CHARS): Promise<CallResult> {
   if (!apiKey) {
     return { ok: false, text: "SCRAPINGRABBIT_API_KEY is not set. Create a free key (1,000 credits, no card) at https://scrapingrabbit.com/login and add it to this server's environment." };
+  }
+  if (isSampleKey(apiKey)) {
+    return { ok: false, text: "SCRAPINGRABBIT_API_KEY still holds the sample text from the setup guide, or a variable your app did not fill in. Put your own key there (it starts with sr_live_), then restart the app. Get a free key at https://scrapingrabbit.com/login" };
   }
   const url = buildUrl(endpoint, args, baseUrl);
 

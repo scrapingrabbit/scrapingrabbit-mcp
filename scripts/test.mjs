@@ -78,6 +78,17 @@ await test("with no key set, the tool explains how to get one and calls nothing"
   assert.match(text(result), /SCRAPINGRABBIT_API_KEY/);
   assert.equal(seen.length, before);
 });
+await test("with the sample key, or a variable the app did not fill in, the tool says so and calls nothing", async () => {
+  const before = seen.length;
+  for (const key of ["YOUR_API_KEY", "sr_live_your_key", "${SCRAPINGRABBIT_API_KEY}", "$SCRAPINGRABBIT_API_KEY", "{env:SCRAPINGRABBIT_API_KEY}"]) {
+    const client = await connect({ SCRAPINGRABBIT_API_KEY: key, SCRAPINGRABBIT_API_URL: "http://127.0.0.1:4021/v1" });
+    const result = await client.callTool({ name: "youtube_transcript", arguments: { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" } });
+    await client.close();
+    assert.equal(result.isError, true, key);
+    assert.match(text(result), /still holds the sample text/, key);
+  }
+  assert.equal(seen.length, before);
+});
 await test("a network failure is an error, not a crash, and the server keeps working", async () => {
   const result = await noNetwork.callTool({ name: "youtube_transcript", arguments: { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" } });
   assert.equal(result.isError, true);
