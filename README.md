@@ -119,7 +119,7 @@ A group is a platform, such as `youtube`, `instagram`, `x_twitter`, `google`, `a
 claude mcp add scrapingrabbit --scope user --env 'SCRAPINGRABBIT_API_KEY=${SCRAPINGRABBIT_API_KEY}' --env SCRAPINGRABBIT_TOOLS=tiktok,youtube -- npx -y scrapingrabbit-mcp
 ```
 
-**VS Code:** its Copilot mode also [looks tools up on demand](https://docs.github.com/en/copilot/concepts/agents/copilot-cli/tool-search), with Claude and with GPT-5.4 or later. With another model it loads every tool, so choose a shorter list there.
+**GitHub Copilot CLI:** its documentation (read on December 23, 2026) says that it [looks tools up on demand](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/tool-search) with current Claude models and with GPT-5.4 or later. With any other model it loads every tool, so choose a shorter list there.
 
 **Cursor (now Grok Build)**, in `~/.cursor/mcp.json`:
 
