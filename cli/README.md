@@ -15,7 +15,7 @@ scrapingrabbit login        # paste your key at the hidden prompt; it is checked
 
 Get a free key at [scrapingrabbit.com/login](https://scrapingrabbit.com/login): 1,000 credits, no card. In scripts and CI, set `SCRAPINGRABBIT_API_KEY` instead of `login`.
 
-The npm package [`scrapingrabbit-mcp`](https://www.npmjs.com/package/scrapingrabbit-mcp) has the same `scrapingrabbit` command. If you installed that one globally, you already have it, and npm refuses to install both.
+The npm package [`scrapingrabbit-mcp`](https://www.npmjs.com/package/scrapingrabbit-mcp) has the same `scrapingrabbit` command. Install one of the two globally, not both.
 
 ## Use
 

@@ -166,6 +166,37 @@ await test("find: nothing found is an empty answer, no words is a usage error", 
   assert.equal(empty.code, 2);
   assert.match(empty.stderr, /scrapingrabbit find/);
 });
+await test("find takes words, --json and --pretty only: any other flag is a usage error, not ignored", async () => {
+  const file = join(home, "found.json");
+  for (const args of [["find", "tiktok", "--output", file], ["find", "tiktok", "--fields", "name"], ["find", "tiktok", "--limit", "3"], ["find", "tiktok", "--verbose"]]) {
+    const result = await run(args);
+    assert.equal(result.code, 2, args.join(" "));
+    assert.equal(result.stdout, "", args.join(" "));
+    assert.match(result.stderr, /--json/, args.join(" "));
+  }
+  assert.ok(!existsSync(file));
+  assert.equal((await run(["find", "tiktok", "comments", "--json", "--pretty"])).code, 0);
+});
+await test("find repeats at most a short piece of what was asked", async () => {
+  const none = await run(["find", "zzqqxx ".repeat(5000)]);
+  assert.equal(none.code, 0);
+  assert.ok(none.stderr.length < 400, `${none.stderr.length} characters`);
+});
+await test("a sample key or a damaged key is refused in the words of a command line, and nothing is sent", async () => {
+  const before = seen.length;
+  for (const key of ["YOUR_API_KEY", "sr_live_your_key", "${SCRAPINGRABBIT_API_KEY}", "fake key with spaces"]) {
+    const result = await run(["credits"], { env: { SCRAPINGRABBIT_API_KEY: key } });
+    assert.equal(result.code, 1, key);
+    assert.match(result.stderr, /sr_live_/, key);
+    assert.doesNotMatch(result.stderr, /restart the app|this server/, key);
+    assert.ok(!result.stderr.includes("with spaces"), "does not repeat the key");
+    const login = await run(["login", "--api-key", key]);
+    assert.equal(login.code, 1, key);
+    assert.match(login.stderr, /^Key not saved: The API key/, key);
+    assert.doesNotMatch(login.stderr, /restart the app|this server/, key);
+  }
+  assert.equal(seen.length, before);
+});
 await test("an unknown endpoint points to find", async () => {
   assert.match((await run(["tiktok_coments"])).stderr, /scrapingrabbit find/);
 });

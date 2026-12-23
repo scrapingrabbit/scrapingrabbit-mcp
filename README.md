@@ -199,6 +199,7 @@ npm install
 npm run generate   # refresh src/endpoints.generated.ts from the live OpenAPI file
 npm run build
 npm test           # end-to-end: runs the server over stdio and the CLI as a process, both against a fake API
+npm run test:cli-package   # builds the scrapingrabbit-cli package, installs it into an empty folder and runs it
 ```
 
 Inside a clone of this repo, `npx scrapingrabbit-mcp` means the clone itself, not the npm package. The repo's `.mcp.json` uses `scrapingrabbit-mcp@latest` so that it always starts the published server.

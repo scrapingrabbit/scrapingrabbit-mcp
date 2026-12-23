@@ -1,4 +1,4 @@
-// Run: npm test   (after npm run build)
+// Run: npm run test:cli-package   (after npm run build)
 //
 // The npm package `scrapingrabbit-cli` as a user gets it: built, packed, installed into an empty folder and run from
 // there. An install that pulls in any other package, or a file missing from the tarball, fails here.
@@ -8,10 +8,19 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { build, importsOf } from "./build-cli-package.mjs";
+
 const run = (command, args, options = {}) => execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...options });
 const { version } = JSON.parse(readFileSync("package.json", "utf8"));
 
-run("node", ["scripts/build-cli-package.mjs"]);
+// The scanner reads code, not data: an endpoint parameter named "from" must not look like an import, and an import
+// that only runs later (import("...")) must not be left out of the package.
+assert.deepEqual(
+  importsOf('import { a,\n  b } from "./x.js";\nexport * from "./y.js";\nimport "./side.js";\nimport q from \'node:fs\';\nconst data = [{ "name": "from", "text": ";\\nimport z from \\"./no.js\\"" }];\nconst later = await import("./later.js");'),
+  ["./x.js", "./y.js", "./side.js", "node:fs", "./later.js"],
+);
+
+build();
 const folder = mkdtempSync(join(tmpdir(), "sr-cli-package-"));
 try {
   const [{ filename }] = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", folder], { cwd: "cli/package" }));

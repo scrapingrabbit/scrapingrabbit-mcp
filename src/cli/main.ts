@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 
-import { DEFAULT_API_URL, buildUrl, callEndpoint } from "../call.js";
+import { DEFAULT_API_URL, buildUrl, callEndpoint, isSampleKey } from "../call.js";
 import { type Endpoint, endpoints } from "../endpoints.generated.js";
 import { MAX_RESULTS, findEndpoints } from "../find.js";
 import { version } from "../version.js";
@@ -12,6 +12,8 @@ import { GENERAL_HELP, endpointHelp, foundJson, foundText, listText } from "./he
 const OK = 0;
 const API_ERROR = 1;
 const USAGE_ERROR = 2;
+/** How much of the caller's own words a message repeats. */
+const MAX_ECHO_CHARS = 100;
 
 /** Finds an endpoint by tool name (domain_age_checker or domain-age-checker) or API path (/seo/domain-age or seo/domain-age). */
 export function findEndpoint(nameOrPath: string): Endpoint | undefined {
@@ -48,6 +50,21 @@ async function readKeyFromStdin(): Promise<string> {
   return line.trim();
 }
 
+/**
+ * What is wrong with a key before anything is sent, or null. callEndpoint makes the same two checks, but its messages
+ * speak to the user of an MCP app ("restart the app"). Neither message repeats the key.
+ */
+function keyProblem(key: string): string | null {
+  const trimmed = key.trim();
+  if (isSampleKey(trimmed)) {
+    return "The API key is the sample text from a setup guide, or a variable that was not filled in. Use your own key (it starts with sr_live_). Get a free key at https://scrapingrabbit.com/login";
+  }
+  if (/[^\x21-\x7e]/.test(trimmed)) {
+    return "The API key has a line break, a space or another character that no key has. Copy the key again (it starts with sr_live_). Nothing was sent.";
+  }
+  return null;
+}
+
 /** Runs one CLI invocation and returns its exit code. Every message that could contain the key is redacted first. */
 export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<number> {
   const baseUrl = env.SCRAPINGRABBIT_API_URL ?? DEFAULT_API_URL;
@@ -81,10 +98,16 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<numb
 
   if (command === "find") {
     if (options.help) return process.stdout.write(GENERAL_HELP), OK;
+    // A flag that does nothing here would look as if it had worked (a file that is never written).
+    const unused = [...Object.keys(params), ...Object.keys(options).filter((name) => name !== "json" && name !== "pretty")];
+    if (unused.length > 0) return fail(`find takes words, --json and --pretty only, not --${unused.join(", --")}.`, USAGE_ERROR);
     const query = extra.join(" ");
     if (!query.trim()) return fail('Say what you need, for example: scrapingrabbit find tiktok comments', USAGE_ERROR);
     const found = findEndpoints(query).slice(0, MAX_RESULTS);
-    if (found.length === 0) process.stderr.write(`Nothing found for "${query}". Try the site's name, or "scrapingrabbit list" for all endpoints.\n`);
+    if (found.length === 0) {
+      const asked = query.length > MAX_ECHO_CHARS ? `${query.slice(0, MAX_ECHO_CHARS)}...` : query;
+      process.stderr.write(`Nothing found for "${asked}". Try the site's name, or "scrapingrabbit list" for all endpoints.\n`);
+    }
     process.stdout.write(options.json ? `${JSON.stringify(found.map(foundJson), null, options.pretty ? 2 : undefined)}\n` : foundText(found));
     return OK;
   }
@@ -93,6 +116,8 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<numb
     if (options.help) return process.stdout.write(GENERAL_HELP), OK;
     apiKey = apiKey ?? (await readKeyFromStdin());
     if (!apiKey) return fail("No key given. Pass --api-key or paste it when asked.", USAGE_ERROR);
+    const badKey = keyProblem(apiKey);
+    if (badKey) return fail(`Key not saved: ${badKey}`, API_ERROR);
     const check = await callEndpoint(credits, {}, apiKey, baseUrl, Infinity);
     if (!check.ok) return fail(`Key not saved: ${check.text}`, API_ERROR);
     const file = saveKey(env, apiKey);
@@ -116,6 +141,9 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<numb
   if (!apiKey) {
     return fail("No API key. Set SCRAPINGRABBIT_API_KEY, pass --api-key, or run \"scrapingrabbit login\". Get a free key at https://scrapingrabbit.com/login", USAGE_ERROR);
   }
+
+  const badKey = keyProblem(apiKey);
+  if (badKey) return fail(badKey, API_ERROR);
 
   const started = Date.now();
   if (options.verbose) process.stderr.write(redact(`GET ${buildUrl(endpoint, args, baseUrl)}\n`));

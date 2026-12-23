@@ -30,6 +30,7 @@ jobs:
     outputs:
       tag: ${{ steps.release.outputs.tag }}
       registry_tag: ${{ steps.release.outputs.registry_tag }}
+      cli_tag: ${{ steps.release.outputs.cli_tag }}
     env:
       PACKAGE: scrapingrabbit-mcp
       GENERATED: src/endpoints.generated.ts
@@ -68,6 +69,15 @@ jobs:
             echo "v$CURRENT is on npm but not in the MCP Registry. Publishing it there."
             echo "registry_tag=v$CURRENT" >> "$GITHUB_OUTPUT"
             exit 0
+          fi
+          # The same for the command line package: npm has scrapingrabbit-cli, but not this version (its job failed once).
+          # A name npm does not know (E404) was never published and is not this workflow's to create. Any other answer,
+          # such as a network error, decides nothing here.
+          CLI_ANY=$(npm view scrapingrabbit-cli version 2>&1 || true)
+          CLI_SEEN=$(npm view "scrapingrabbit-cli@$CURRENT" version 2>&1 || true)
+          if grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+' <<<"$CLI_ANY" && { [ -z "$CLI_SEEN" ] || grep -q E404 <<<"$CLI_SEEN"; } && git ls-remote --exit-code --tags origin "refs/tags/v$CURRENT" >/dev/null; then
+            echo "scrapingrabbit-cli has no v$CURRENT yet. Publishing it."
+            echo "cli_tag=v$CURRENT" >> "$GITHUB_OUTPUT"
           fi
 
           npm run generate
@@ -134,13 +144,15 @@ jobs:
   # scrapingrabbit-cli as well (set once, like the one for scrapingrabbit-mcp).
   cli:
     needs: [regenerate, publish]
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    # After a release of this run, or to catch up on the version regenerate found missing. cli_tag is the version that
+    # was on main before this run, so when this run's own release failed, only that older version is published here.
+    if: ${{ !cancelled() && (needs.publish.result == 'success' || needs.regenerate.outputs.cli_tag != '') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
     env:
-      TAG: ${{ needs.regenerate.outputs.tag || github.ref_name }}
+      TAG: ${{ needs.publish.result == 'success' && (needs.regenerate.outputs.tag || github.ref_name) || needs.regenerate.outputs.cli_tag }}
       PACKAGE: scrapingrabbit-cli
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -151,15 +163,22 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
       - run: npm ci
-      - run: npm run build:cli
+      # Builds the package, installs it into an empty folder and runs it. Here and not in `npm test`, which the release
+      # of the MCP server runs: a fault in this package must not stop that release.
+      - run: npm run test:cli-package
       - name: Publish, unless npm has this version or the package was never published
         run: |
           set -euo pipefail
           VERSION=$(node -p "require('./cli/package/package.json').version")
+          ANY=$(npm view "$PACKAGE" version 2>&1 || true)
           # The first version is published by a person: a new name cannot trust a workflow before it exists.
-          if ! npm view "$PACKAGE" version >/dev/null 2>&1; then echo "$PACKAGE is not on npm yet: nothing published."; exit 0; fi
-          SEEN=$(npm view "$PACKAGE@$VERSION" version 2>/dev/null || true)
-          if [ -n "$SEEN" ]; then echo "$PACKAGE $VERSION is already on npm."; exit 0; fi
+          if grep -q E404 <<<"$ANY"; then echo "$PACKAGE is not on npm yet: nothing published."; exit 0; fi
+          # Anything but a version (a network error) is no answer, and no reason to skip a release quietly.
+          if ! grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+' <<<"$ANY"; then echo "npm did not say whether $PACKAGE exists: $ANY"; exit 1; fi
+          SEEN=$(npm view "$PACKAGE@$VERSION" version 2>&1 || true)
+          if [ "$SEEN" = "$VERSION" ]; then echo "$PACKAGE $VERSION is already on npm."; exit 0; fi
+          # A version npm does not have is an empty answer or E404, depending on the npm version.
+          if [ -n "$SEEN" ] && ! grep -q E404 <<<"$SEEN"; then echo "npm did not say whether $PACKAGE has $VERSION: $SEEN"; exit 1; fi
           npm publish ./cli/package --access public --ignore-scripts
 
   # The registry checks that the npm version exists, so this waits for the npm publish. publish-mcp.yml stays for

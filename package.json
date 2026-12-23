@@ -18,7 +18,8 @@
     "generate": "node scripts/generate.mjs",
     "build": "tsc && node -e \"for (const f of ['dist/index.js', 'dist/cli.js']) require('fs').chmodSync(f, 0o755)\"",
     "build:cli": "node scripts/build-cli-package.mjs",
-    "test": "node scripts/test.mjs && node scripts/test-shorten.mjs && node scripts/test-cli.mjs && node scripts/test-cli-package.mjs && node scripts/test-tools.mjs && node scripts/test-key.mjs",
+    "test:cli-package": "node scripts/test-cli-package.mjs",
+    "test": "node scripts/test.mjs && node scripts/test-shorten.mjs && node scripts/test-cli.mjs && node scripts/test-tools.mjs && node scripts/test-key.mjs",
     "prepare": "npm run build",
     "prepublishOnly": "npm run generate && npm run build && npm test"
   },
