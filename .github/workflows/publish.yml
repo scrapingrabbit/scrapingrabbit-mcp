@@ -158,27 +158,42 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ env.TAG }}
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - id: has
+        name: Does this version have the command line package?
+        run: |
+          # A tag from before the package existed has nothing to build. Say so and stop, instead of failing every day.
+          if [ -f scripts/build-cli-package.mjs ]; then echo "cli=true" >> "$GITHUB_OUTPUT"; else echo "$TAG has no command line package: nothing published."; fi
+      - if: steps.has.outputs.cli == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - run: npm ci
+      - if: steps.has.outputs.cli == 'true'
+        run: npm ci
       # Builds the package, installs it into an empty folder and runs it. Here and not in `npm test`, which the release
       # of the MCP server runs: a fault in this package must not stop that release.
-      - run: npm run test:cli-package
-      - name: Publish, unless npm has this version or the package was never published
+      - if: steps.has.outputs.cli == 'true'
+        run: npm run test:cli-package
+      - if: steps.has.outputs.cli == 'true'
+        name: Publish, unless npm has this version or the package was never published
         run: |
           set -euo pipefail
           VERSION=$(node -p "require('./cli/package/package.json').version")
-          ANY=$(npm view "$PACKAGE" version 2>&1 || true)
-          # The first version is published by a person: a new name cannot trust a workflow before it exists.
-          if grep -q E404 <<<"$ANY"; then echo "$PACKAGE is not on npm yet: nothing published."; exit 0; fi
-          # Anything but a version (a network error) is no answer, and no reason to skip a release quietly.
-          if ! grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+' <<<"$ANY"; then echo "npm did not say whether $PACKAGE exists: $ANY"; exit 1; fi
-          SEEN=$(npm view "$PACKAGE@$VERSION" version 2>&1 || true)
+          ERR="$RUNNER_TEMP/npm-view.err"
+          # The answer on stdout, everything else apart: setup-node's .npmrc makes npm 11 print a warning on stderr.
+          view() { npm view "$1" version 2>"$ERR" || true; }
+          failed() { grep -Eq 'npm (error|ERR!)' "$ERR"; }
+          ANY=$(view "$PACKAGE")
+          if [ -z "$ANY" ]; then
+            # The first version is published by a person: a new name cannot trust a workflow before it exists.
+            if grep -q E404 "$ERR"; then echo "$PACKAGE is not on npm yet: nothing published."; exit 0; fi
+            # No answer (a network error) is no reason to skip a release quietly.
+            echo "npm did not say whether $PACKAGE exists:"; cat "$ERR"; exit 1
+          fi
+          SEEN=$(view "$PACKAGE@$VERSION")
           if [ "$SEEN" = "$VERSION" ]; then echo "$PACKAGE $VERSION is already on npm."; exit 0; fi
-          # A version npm does not have is an empty answer or E404, depending on the npm version.
-          if [ -n "$SEEN" ] && ! grep -q E404 <<<"$SEEN"; then echo "npm did not say whether $PACKAGE has $VERSION: $SEEN"; exit 1; fi
+          # A version npm does not have: no answer, with E404 (npm 11) or without any error (older npm).
+          if [ -n "$SEEN" ] || { failed && ! grep -q E404 "$ERR"; }; then echo "npm did not say whether $PACKAGE has $VERSION: $SEEN"; cat "$ERR"; exit 1; fi
           npm publish ./cli/package --access public --ignore-scripts
 
   # The registry checks that the npm version exists, so this waits for the npm publish. publish-mcp.yml stays for

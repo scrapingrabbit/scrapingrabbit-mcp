@@ -91,16 +91,19 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<numb
     return fail(GENERAL_HELP, USAGE_ERROR);
   }
   if (command === "help") return process.stdout.write(GENERAL_HELP), OK;
+  // A flag that does nothing here would look as if it had worked (a file that is never written).
+  if (command === "list" || command === "find") {
+    const unused = [...Object.keys(params), ...Object.keys(options).filter((name) => name !== "json" && name !== "pretty" && name !== "help")];
+    if (unused.length > 0) return fail(`${command} takes --json and --pretty only, not --${unused.join(", --")}.`, USAGE_ERROR);
+  }
   if (command === "list") {
+    if (extra.length > 0) return fail(`list takes no words. To search, run: scrapingrabbit find ${extra.join(" ")}`, USAGE_ERROR);
     process.stdout.write(options.json ? `${JSON.stringify(endpoints, null, options.pretty ? 2 : undefined)}\n` : listText(endpoints));
     return OK;
   }
 
   if (command === "find") {
     if (options.help) return process.stdout.write(GENERAL_HELP), OK;
-    // A flag that does nothing here would look as if it had worked (a file that is never written).
-    const unused = [...Object.keys(params), ...Object.keys(options).filter((name) => name !== "json" && name !== "pretty")];
-    if (unused.length > 0) return fail(`find takes words, --json and --pretty only, not --${unused.join(", --")}.`, USAGE_ERROR);
     const query = extra.join(" ");
     if (!query.trim()) return fail('Say what you need, for example: scrapingrabbit find tiktok comments', USAGE_ERROR);
     const found = findEndpoints(query).slice(0, MAX_RESULTS);

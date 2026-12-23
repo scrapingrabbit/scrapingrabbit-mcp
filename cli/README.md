@@ -36,7 +36,7 @@ scrapingrabbit credits                                  # your balance (free)
 | `--api-key <key>` | Use this key. Otherwise `SCRAPINGRABBIT_API_KEY`, then the saved one. It stays in your shell history, so prefer the other two. |
 | `--verbose` | Print the request URL and time to stderr. The key is never printed. |
 
-Exit codes: `0` success, `1` API or network error (the code and message go to stderr), `2` a mistake in the command, before anything is sent. A successful call costs the credits that `--help` shows; failed calls are free.
+Exit codes: `0` success, `1` API or network error, or a key that cannot be right (the code and message go to stderr), `2` a mistake in the command, before anything is sent. A successful call costs the credits that `--help` shows; failed calls are free.
 
 ## With a coding agent
 

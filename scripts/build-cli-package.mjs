@@ -2,7 +2,8 @@
 //
 // Puts the npm package `scrapingrabbit-cli` together in cli/package: the `scrapingrabbit` command of this repo without
 // the MCP server, so it has no dependencies. Same code, same endpoints, same version.
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -57,8 +58,12 @@ export function build() {
     files: ["dist", "README.md", "LICENSE"],
   };
   writeFileSync(join(out, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  // A file the scanner did not see (it misses `export * as name from`) would be missing here: the command stops at once.
+  const answer = execFileSync(process.execPath, [join(out, "dist", "cli.js"), "--version"], { encoding: "utf8" }).trim();
+  if (answer !== version) throw new Error(`the built command answers "${answer}" to --version, not ${version}`);
   console.log(`scrapingrabbit-cli ${version}: ${files.size} files in cli/package`);
 }
 
-// The test imports the functions above; only a direct run builds the package.
-if (process.argv[1] === fileURLToPath(import.meta.url)) build();
+// The test imports the functions above; only a direct run builds the package. Real paths on both sides, because the
+// script may be started through a link (/tmp on macOS), and building nothing must never look like success.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) build();
