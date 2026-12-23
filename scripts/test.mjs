@@ -12,6 +12,8 @@ import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
+import { listen } from "./listen.mjs";
+
 const seen = [];
 const api = createServer((request, response) => {
   seen.push({ url: request.url, key: request.headers["x-api-key"] });
@@ -22,7 +24,7 @@ const api = createServer((request, response) => {
   }
   response.end(JSON.stringify({ success: true, data: { echo: request.url } }));
 });
-await new Promise((resolve) => api.listen(4021, "127.0.0.1", resolve));
+const apiUrl = `${await listen(api)}/v1`;
 
 let passed = 0;
 async function connect(env) {
@@ -42,8 +44,8 @@ async function test(name, body) {
 
 // Not a real key: the mock server above only checks that it is passed through.
 const FAKE_KEY = "fake-test-key";
-const withKey = await connect({ SCRAPINGRABBIT_API_KEY: FAKE_KEY, SCRAPINGRABBIT_API_URL: "http://127.0.0.1:4021/v1" });
-const withoutKey = await connect({ SCRAPINGRABBIT_API_KEY: "", SCRAPINGRABBIT_API_URL: "http://127.0.0.1:4021/v1" });
+const withKey = await connect({ SCRAPINGRABBIT_API_KEY: FAKE_KEY, SCRAPINGRABBIT_API_URL: apiUrl });
+const withoutKey = await connect({ SCRAPINGRABBIT_API_KEY: "", SCRAPINGRABBIT_API_URL: apiUrl });
 const noNetwork = await connect({ SCRAPINGRABBIT_API_KEY: FAKE_KEY, SCRAPINGRABBIT_API_URL: "http://127.0.0.1:1/v1" });
 const text = (result) => result.content[0].text;
 
@@ -81,7 +83,7 @@ await test("with no key set, the tool explains how to get one and calls nothing"
 await test("with the sample key, or a variable the app did not fill in, the tool says so and calls nothing", async () => {
   const before = seen.length;
   for (const key of ["YOUR_API_KEY", "sr_live_your_key", "${SCRAPINGRABBIT_API_KEY}", "$SCRAPINGRABBIT_API_KEY", "{env:SCRAPINGRABBIT_API_KEY}"]) {
-    const client = await connect({ SCRAPINGRABBIT_API_KEY: key, SCRAPINGRABBIT_API_URL: "http://127.0.0.1:4021/v1" });
+    const client = await connect({ SCRAPINGRABBIT_API_KEY: key, SCRAPINGRABBIT_API_URL: apiUrl });
     const result = await client.callTool({ name: "youtube_transcript", arguments: { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" } });
     await client.close();
     assert.equal(result.isError, true, key);

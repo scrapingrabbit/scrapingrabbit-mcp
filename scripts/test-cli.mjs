@@ -9,6 +9,8 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { listen } from "./listen.mjs";
+
 const KEY = "fake-cli-test-key";
 const WRONG_KEY = "fake-wrong-key"; // not real keys: the mock server only compares them
 const seen = [];
@@ -26,10 +28,10 @@ const api = createServer((request, response) => {
   if (request.url.startsWith("/v1/account/credits")) return response.end(JSON.stringify({ success: true, data: { credits: 42, plan: "free" } }));
   response.end(JSON.stringify({ success: true, data: { echo: request.url, domain: { name: "example.com", age: { years: 30 } } } }));
 });
-await new Promise((resolve) => api.listen(4022, "127.0.0.1", resolve));
+const apiUrl = `${await listen(api)}/v1`;
 
 const home = mkdtempSync(join(tmpdir(), "sr-cli-"));
-const baseEnv = { ...process.env, HOME: home, XDG_CONFIG_HOME: join(home, ".config"), SCRAPINGRABBIT_API_URL: "http://127.0.0.1:4022/v1", SCRAPINGRABBIT_API_KEY: "" };
+const baseEnv = { ...process.env, HOME: home, XDG_CONFIG_HOME: join(home, ".config"), SCRAPINGRABBIT_API_URL: apiUrl, SCRAPINGRABBIT_API_KEY: "" };
 
 /** Runs the CLI and resolves with its exit code and both output streams. */
 function run(args, { env = {}, input } = {}) {
@@ -164,7 +166,7 @@ await test("login refuses a key the API rejects and saves nothing", async () => 
 await test("the key never appears in --verbose output or error output", async () => {
   const ok = await run(["domain_age_checker", "example.com", "--verbose"], withKey);
   assert.equal(ok.code, 0);
-  assert.match(ok.stderr, /GET http:\/\/127\.0\.0\.1:4022\/v1\/seo\/domain-age\?domain=example\.com/);
+  assert.ok(ok.stderr.includes(`GET ${apiUrl}/seo/domain-age?domain=example.com`), ok.stderr);
   const bad = await run(["domain_age_checker", "example.com", "--verbose", "--api-key", "fake-bad-key"]);
   assert.equal(bad.code, 1);
   assert.match(bad.stderr, /INVALID_API_KEY/);

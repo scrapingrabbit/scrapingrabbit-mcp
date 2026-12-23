@@ -14,6 +14,7 @@ import { MAX_RESPONSE_CHARS } from "../dist/call.js";
 import { endpoints } from "../dist/endpoints.generated.js";
 import { findEndpoints } from "../dist/search.js";
 import { ALL, SEARCH, groups } from "../dist/select.js";
+import { listen } from "./listen.mjs";
 
 const KEY = "fake-tools-test-key"; // not a real key
 const VIDEO = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
@@ -29,10 +30,10 @@ const api = createServer((request, response) => {
   const items = request.url.includes("long") ? Array.from({ length: 2_000 }, (_, i) => ({ i, text: "x".repeat(100) })) : [];
   response.end(JSON.stringify({ success: true, data: { items } }));
 });
-await new Promise((resolve) => api.listen(4023, "127.0.0.1", resolve));
+const apiUrl = `${await listen(api)}/v1`;
 
 const envFor = (tools) => {
-  const env = { ...process.env, SCRAPINGRABBIT_API_KEY: KEY, SCRAPINGRABBIT_API_URL: "http://127.0.0.1:4023/v1", SCRAPINGRABBIT_TOOLS: tools };
+  const env = { ...process.env, SCRAPINGRABBIT_API_KEY: KEY, SCRAPINGRABBIT_API_URL: apiUrl, SCRAPINGRABBIT_TOOLS: tools };
   if (tools === undefined) delete env.SCRAPINGRABBIT_TOOLS;
   return env;
 };

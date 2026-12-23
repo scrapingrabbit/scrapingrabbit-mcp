@@ -9,6 +9,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 import { shorten } from "../dist/shorten.js";
+import { listen } from "./listen.mjs";
 
 const LIMIT = 60_000;
 let answer = "";
@@ -18,10 +19,10 @@ const api = createServer((_request, response) => {
   response.setHeader("content-type", "application/json; charset=utf-8");
   response.end(answer);
 });
-await new Promise((resolve) => api.listen(4023, "127.0.0.1", resolve));
+const apiUrl = `${await listen(api)}/v1`;
 
 const client = new Client({ name: "test", version: "0" });
-await client.connect(new StdioClientTransport({ command: "node", args: ["dist/index.js"], env: { ...process.env, SCRAPINGRABBIT_API_KEY: "fake-test-key", SCRAPINGRABBIT_API_URL: "http://127.0.0.1:4023/v1" } }));
+await client.connect(new StdioClientTransport({ command: "node", args: ["dist/index.js"], env: { ...process.env, SCRAPINGRABBIT_API_KEY: "fake-test-key", SCRAPINGRABBIT_API_URL: apiUrl } }));
 
 /** Calls a tool while the API answers `body` (text is sent as it is). Without a tool name: one that has no paging at all. */
 async function call(body, name = "app_store_search", args = { query: "x" }) {

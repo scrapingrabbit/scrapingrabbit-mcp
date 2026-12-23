@@ -8,13 +8,10 @@ import { createServer } from "node:http";
 
 import { callEndpoint } from "../dist/call.js";
 import { endpoints } from "../dist/endpoints.generated.js";
+import { listen } from "./listen.mjs";
 
 const KEY = "sr_live_not-a-real-key-0123456789"; // made up
 const credits = endpoints.find((endpoint) => endpoint.name === "account_credits");
-const listen = async (server) => {
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${server.address().port}`;
-};
 
 const elsewhere = [];
 const other = createServer((request, response) => {
