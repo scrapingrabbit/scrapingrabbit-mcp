@@ -2205,9 +2205,9 @@ export const endpoints: Endpoint[] = [
       {
         "name": "url",
         "required": false,
-        "description": "An Instagram post or reel link: https://www.instagram.com/p/<code>/ (/reel/ and /tv/ work too).",
+        "description": "An Instagram post or reel link: https://www.instagram.com/p/<code>/ (/reel/ and /tv/ work too). For an instagram.com/share/ link, open it in a browser and send the address it leads to.",
         "maxLength": 500,
-        "pattern": "^https?:\\/\\/([A-Za-z0-9-]+\\.)*[iI][nN][sS][tT][aA][gG][rR][aA][mM]\\.[cC][oO][mM]\\/([A-Za-z0-9_.]+\\/)?(p|reels?|tv)\\/[A-Za-z0-9_-]{5,60}([/?#]\\S*)?$"
+        "pattern": "^https?:\\/\\/([A-Za-z0-9-]+\\.)*[iI][nN][sS][tT][aA][gG][rR][aA][mM]\\.[cC][oO][mM]\\/(?![sS][hH][aA][rR][eE]\\/)([A-Za-z0-9_.]+\\/)?(p|reels?|tv)\\/[A-Za-z0-9_-]{5,60}([/?#]\\S*)?$"
       },
       {
         "name": "shortcode",
@@ -2700,7 +2700,7 @@ export const endpoints: Endpoint[] = [
     "path": "/linkedin/jobs",
     "group": "linkedin",
     "title": "LinkedIn Jobs Search API",
-    "description": "LinkedIn job listings for a search, 10 a page, with title, company, location, posting date and link. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send at least one of keywords, location, geo_id and company_id. When nothing fits the keywords, LinkedIn sends other jobs instead of an empty list, so check the titles. companyLogoUrl is null when the company has no logo. Fetched through residential proxies on our side. Each page is one call, charged separately.",
+    "description": "LinkedIn job listings for a search, 10 a page, with title, company, location, posting date and link. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send at least one of keywords, location, geo_id and company_id. LinkedIn currently ignores workplace, job_type, experience and sort for searches without a login (checked 2026-12-23). Keywords, location, company and posting date work. When nothing fits the keywords, LinkedIn sends other jobs instead of an empty list, so check the titles. companyLogoUrl is null when the company has no logo. Fetched through residential proxies on our side. Each page is one call, charged separately.",
     "credits": 10,
     "params": [
       {
@@ -2741,28 +2741,28 @@ export const endpoints: Endpoint[] = [
       {
         "name": "job_type",
         "required": false,
-        "description": "Comma-separated: full_time, part_time, contract, temporary, internship, volunteer, other.",
+        "description": "Currently ignored by LinkedIn. Comma-separated: full_time, part_time, contract, temporary, internship, volunteer, other.",
         "maxLength": 200,
         "pattern": "^(full_time|part_time|contract|temporary|internship|volunteer|other)(,(full_time|part_time|contract|temporary|internship|volunteer|other)){0,14}$"
       },
       {
         "name": "experience",
         "required": false,
-        "description": "Comma-separated: internship, entry, associate, mid_senior, director, executive.",
+        "description": "Currently ignored by LinkedIn. Comma-separated: internship, entry, associate, mid_senior, director, executive.",
         "maxLength": 200,
         "pattern": "^(internship|entry|associate|mid_senior|director|executive)(,(internship|entry|associate|mid_senior|director|executive)){0,12}$"
       },
       {
         "name": "workplace",
         "required": false,
-        "description": "Comma-separated: onsite, remote, hybrid.",
+        "description": "Currently ignored by LinkedIn. Comma-separated: onsite, remote, hybrid.",
         "maxLength": 100,
         "pattern": "^(onsite|remote|hybrid)(,(onsite|remote|hybrid)){0,6}$"
       },
       {
         "name": "sort",
         "required": false,
-        "description": "Most relevant or most recent first. Defaults to LinkedIn's order.",
+        "description": "Currently ignored by LinkedIn. Most relevant or most recent first.",
         "maxLength": null,
         "pattern": null
       },
@@ -4539,7 +4539,7 @@ export const endpoints: Endpoint[] = [
     "path": "/yahoo-finance/chart",
     "group": "yahoo_finance",
     "title": "Yahoo Finance Chart API",
-    "description": "Price history for one ticker: open, high, low, close, adjusted close and volume per point, for a range and interval you choose, plus the name, currency, exchange and current price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo keeps minute data only for recent days: interval 1m works with range 1d or 5d, and a longer range fails (502, not charged). For long ranges with a short interval Yahoo may return a coarser interval; the interval field in the answer says which. An unknown ticker is a 404.",
+    "description": "Price history for one ticker: open, high, low, close, adjusted close and volume per point, for a range and interval you choose, plus the name, currency, exchange and current price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Yahoo keeps short intervals for recent days only, for example 1m for 8 days and 1h for 730. A longer range fails, is not charged, and the message names the ranges that work. With range max Yahoo may answer with a coarser interval than you asked for; the interval field says which. An unknown ticker is a 404.",
     "credits": 10,
     "params": [
       {
