@@ -36,7 +36,9 @@ export function buildServer(apiKey = process.env.SCRAPINGRABBIT_API_KEY, baseUrl
       },
       async (args: Record<string, unknown>) => {
         const result = await callEndpoint(endpoint, args, apiKey, baseUrl);
-        return { content: [{ type: "text" as const, text: result.text }], isError: !result.ok };
+        // The note is a block of its own, so the first one stays plain JSON.
+        const texts = result.note ? [result.text, result.note] : [result.text];
+        return { content: texts.map((text) => ({ type: "text" as const, text })), isError: !result.ok };
       },
     );
   }

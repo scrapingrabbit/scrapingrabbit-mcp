@@ -1,9 +1,10 @@
 import type { Endpoint } from "./endpoints.generated.js";
+import { shorten } from "./shorten.js";
 
 export const DEFAULT_API_URL = "https://api.scrapingrabbit.com/v1";
 /** Past the gateway's longest time limit (70 s for slow routes), so the API's own 504 (not charged) arrives first. */
 export const CALL_TIMEOUT_MS = 90_000;
-/** Large answers (a long transcript) are cut here so one call cannot flood the agent's context. */
+/** Larger answers (a long transcript) are shortened to this, so one call cannot flood the agent's context. */
 export const MAX_RESPONSE_CHARS = 60_000;
 
 /**
@@ -18,6 +19,8 @@ export function isSampleKey(key: string): boolean {
 export interface CallResult {
   ok: boolean;
   text: string;
+  /** What was left out of `text`, when it was too long. */
+  note?: string;
 }
 
 /** The request URL: base + endpoint path + only the endpoint's own non-empty parameters. The key is never part of it. */
@@ -61,6 +64,5 @@ export async function callEndpoint(endpoint: Endpoint, args: Record<string, unkn
     const reason = body?.message ?? `HTTP ${response.status}`;
     return { ok: false, text: `${body?.code ? `${body.code}: ` : ""}${reason} (failed calls are not charged)` };
   }
-  const text = body ? JSON.stringify(body) : raw;
-  return { ok: true, text: text.length > maxChars ? `${text.slice(0, maxChars)}\n[cut at ${maxChars} characters]` : text };
+  return { ok: true, ...shorten(raw, endpoint, args, maxChars) };
 }
