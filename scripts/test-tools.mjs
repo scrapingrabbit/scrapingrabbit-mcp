@@ -4,6 +4,7 @@
 // a local port, and checks the tool list, the refusals, and calls through the three search tools.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -179,6 +180,10 @@ await test("a refusal stays short, whatever was sent", async () => {
     assert.equal(answer.isError, true);
     assert.ok(answer.text.length < 2_000, `${answer.text.length} characters`);
   }
+});
+await test("the Gemini CLI extension starts with the three search tools", async () => {
+  const { env } = JSON.parse(readFileSync("gemini-extension.json", "utf8")).mcpServers.scrapingrabbit;
+  assert.deepEqual(await listed(env.SCRAPINGRABBIT_TOOLS), SEARCH_TOOLS);
 });
 await test("a refusal and a long answer look the same as from the endpoint's own tool", async () => {
   const direct = await connect("youtube_transcript");

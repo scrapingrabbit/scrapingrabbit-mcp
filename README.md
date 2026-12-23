@@ -65,6 +65,18 @@ gemini extensions install https://github.com/scrapingrabbit/scrapingrabbit-mcp
 
 Gemini CLI asks for your API key once and keeps it in the system keychain. The extension pins the npm version of its release, so `gemini extensions update scrapingrabbit` moves you to the next one.
 
+Gemini CLI sends every tool of a server with each request, and [Google Cloud's reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/function-calling) names 128 as the most a request can hold. So the extension loads three tools that find, describe and call every endpoint (see [Load fewer tools](#load-fewer-tools)). To choose platforms instead, add this to `~/.gemini/settings.json`. `all` gives you every tool:
+
+```json
+{
+  "mcpServers": {
+    "scrapingrabbit": {
+      "env": { "SCRAPINGRABBIT_TOOLS": "youtube,tiktok" }
+    }
+  }
+}
+```
+
 Since June 18, 2026, free, Google AI Pro and Google AI Ultra accounts use Antigravity CLI instead of Gemini CLI.
 
 ### Claude Desktop, Cursor (now Grok Build) and Windsurf (now Devin Desktop)
@@ -87,7 +99,7 @@ Help with setup, and steps for more apps as we test them: https://scrapingrabbit
 
 ## Load fewer tools
 
-By default the server offers every tool. Some apps read all their definitions at the start of each chat, and some have a limit (128 tools for each request in VS Code). `SCRAPINGRABBIT_TOOLS` loads only the ones you need:
+By default the server offers every tool. Some apps look tools up when they need them, others send all the definitions with each request. `SCRAPINGRABBIT_TOOLS` loads only the ones you need:
 
 | `SCRAPINGRABBIT_TOOLS` | What loads | Size of the definitions |
 | --- | --- | --- |
@@ -106,6 +118,8 @@ A group is a platform, such as `youtube`, `instagram`, `x_twitter`, `google`, `a
 ```bash
 claude mcp add scrapingrabbit --scope user --env 'SCRAPINGRABBIT_API_KEY=${SCRAPINGRABBIT_API_KEY}' --env SCRAPINGRABBIT_TOOLS=tiktok,youtube -- npx -y scrapingrabbit-mcp
 ```
+
+**VS Code:** its Copilot mode also [looks tools up on demand](https://docs.github.com/en/copilot/concepts/agents/copilot-cli/tool-search), with Claude and with GPT-5.4 or later. With another model it loads every tool, so choose a shorter list there.
 
 **Cursor (now Grok Build)**, in `~/.cursor/mcp.json`:
 
