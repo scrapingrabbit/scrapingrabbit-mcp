@@ -129,10 +129,10 @@ function cutsIn(part: unknown, original: unknown, inItem = false): Cut[] {
   return [{ kind: "list", inItem, shown: part.length, total: original.length, whole }, ...inner.flat()];
 }
 
-/** True when the value is one the endpoint takes, by the pattern and the range ("1 to 100") it states. */
+/** True when the value is in the range the endpoint states ("1 to 100"). */
 function accepts(param: Endpoint["params"][number], value: number): boolean {
   const range = /(\d+) to (\d+)/.exec(param.description);
-  return value >= Number(range?.[1] ?? 0) && value <= Number(range?.[2] ?? Infinity) && (!param.pattern || new RegExp(param.pattern).test(String(value)));
+  return value >= Number(range?.[1] ?? 0) && value <= Number(range?.[2] ?? Infinity);
 }
 
 /**
