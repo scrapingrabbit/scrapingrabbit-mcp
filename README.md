@@ -133,7 +133,7 @@ Each tool's description says what it returns and what it costs in credits. The f
 
 ## Good to know
 
-- Answers longer than 60,000 characters are shortened, so one call cannot fill the agent's context. The JSON stays valid: the longest list keeps its first whole items, or a long text its start. A second text block says how many of how many are shown and how to get the rest. An answer with nothing to shorten is cut as text, and the note says so.
+- Answers longer than 60,000 characters are shortened, so one call cannot fill the agent's context. The JSON stays valid: long lists keep their first items, and long texts their start. A second text block says how many of how many are shown and how to get the rest. An answer with nothing to shorten is cut as text, and the note says so.
 - Rate limits depend on your plan (10 requests a minute on the free plan). A `RATE_LIMITED` answer says how long to wait.
 - Some videos have no captions. That comes back as a normal error, not a crash, and is not charged.
 

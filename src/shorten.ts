@@ -153,10 +153,11 @@ function howToGetTheRest(cuts: Cut[], endpoint: Endpoint, args: Record<string, u
   if (lists.length === 1 && whole > 0) {
     const from = Number.parseInt(String(args.offset), 10) || 0;
     if (size && offset) {
-      // An offset can be bound to steps of the page size, so the smaller page has to divide it.
+      // An offset can be bound to steps of the page size, so the smaller page has to divide it. A much smaller one is not
+      // named: each page is a paid call.
       let smaller = whole;
       while (from % smaller !== 0) smaller--;
-      if (accepts(size, smaller)) return `For the rest, call again with \`${size.name}\` ${smaller} at the same \`offset\`, and go on from there.`;
+      if (smaller >= whole / 2 && accepts(size, smaller)) return `For the rest, call again with \`${size.name}\` ${smaller} at the same \`offset\`, and go on from there.`;
     } else if (size && page && accepts(size, whole)) {
       return `For the rest, start from the first page with \`${size.name}\` ${whole} or less, then go on with \`${page.name}\`.`;
     } else if (!size && offset && accepts(offset, from + whole)) {

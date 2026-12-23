@@ -218,6 +218,9 @@ await test("the note says how to get the rest, with values the endpoint accepts"
   const later = await noteOf("scholar_papers_search", { query: "x", limit: "40", offset: "1000" });
   const limit = Number(/with `limit` (\d+) at the same `offset`/.exec(later.note)?.[1]);
   assert.ok(limit > 1 && limit <= later.shown && 1000 % limit === 0, later.note);
+  // Only 1 divides 97 here: one paid call for each item is no way to the rest.
+  const prime = await noteOf("scholar_papers_search", { query: "x", limit: "97", offset: "97" });
+  assert.match(prime.note, SKIPS);
 
   // A page size, and a token that only knows full pages.
   const size = await noteOf("google_play_reviews", { app_id: "com.whatsapp" });
