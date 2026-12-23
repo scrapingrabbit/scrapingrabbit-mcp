@@ -37,22 +37,34 @@ export function buildUrl(endpoint: Endpoint, args: Record<string, unknown>, base
 
 /**
  * One GET to the ScrapingRabbit API. Never throws: every failure becomes a short message the agent can act on.
- * The API key is read by the caller and only ever sent in the x-api-key header, never logged or put in the URL.
+ * The API key is read by the caller and only ever sent in the x-api-key header, never logged or put in the URL. No
+ * failure message holds it, whoever wrote the message.
  */
-export async function callEndpoint(endpoint: Endpoint, args: Record<string, unknown>, apiKey: string | undefined, baseUrl = DEFAULT_API_URL, maxChars = MAX_RESPONSE_CHARS): Promise<CallResult> {
+export async function callEndpoint(endpoint: Endpoint, args: Record<string, unknown>, givenKey: string | undefined, baseUrl = DEFAULT_API_URL, maxChars = MAX_RESPONSE_CHARS): Promise<CallResult> {
+  const apiKey = givenKey?.trim();
   if (!apiKey) {
     return { ok: false, text: "SCRAPINGRABBIT_API_KEY is not set. Create a free key (1,000 credits, no card) at https://scrapingrabbit.com/login and add it to this server's environment." };
   }
   if (isSampleKey(apiKey)) {
     return { ok: false, text: "SCRAPINGRABBIT_API_KEY still holds the sample text from the setup guide, or a variable your app did not fill in. Put your own key there (it starts with sr_live_), then restart the app. Get a free key at https://scrapingrabbit.com/login" };
   }
+  // A header takes no line break, and fetch would answer with a message that holds the whole key.
+  if (/[^\x21-\x7e]/.test(apiKey)) {
+    return { ok: false, text: "SCRAPINGRABBIT_API_KEY has a line break, a space or another character that no key has. Copy the key again (it starts with sr_live_), then restart the app. Nothing was sent." };
+  }
+  const withoutKey = (text: string) => text.split(apiKey).join("[key]");
+  const failure = (text: string): CallResult => ({ ok: false, text: withoutKey(text) });
   const url = buildUrl(endpoint, args, baseUrl);
 
   let response: Response;
   try {
-    response = await fetch(url, { headers: { "x-api-key": apiKey, accept: "application/json" }, signal: AbortSignal.timeout(CALL_TIMEOUT_MS) });
+    response = await fetch(url, { headers: { "x-api-key": apiKey, accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(CALL_TIMEOUT_MS) });
   } catch (error) {
-    return { ok: false, text: `Could not reach the ScrapingRabbit API: ${error instanceof Error ? error.message : "network error"}` };
+    return failure(`Could not reach the ScrapingRabbit API: ${error instanceof Error ? error.message : "network error"}`);
+  }
+  // The API never redirects. Following one would send the key to the other address.
+  if (response.status >= 300 && response.status < 400) {
+    return failure("The API address answered with a redirect, which is not followed. Check SCRAPINGRABBIT_API_URL if you have set it.");
   }
 
   const raw = await response.text();
@@ -63,9 +75,10 @@ export async function callEndpoint(endpoint: Endpoint, args: Record<string, unkn
     // Not JSON: fall through to the status handling below.
   }
   if (!response.ok || body?.success === false) {
-    const message = String(body?.message ?? `HTTP ${response.status}`);
+    // Before the cut: half a key would not be found any more.
+    const message = withoutKey(String(body?.message ?? `HTTP ${response.status}`));
     const reason = message.length > MAX_ERROR_CHARS ? `${firstUnits(message, MAX_ERROR_CHARS)} [cut]` : message;
-    return { ok: false, text: `${body?.code ? `${body.code}: ` : ""}${reason} (failed calls are not charged)` };
+    return failure(`${body?.code ? `${body.code}: ` : ""}${reason} (failed calls are not charged)`);
   }
   return { ok: true, ...shorten(raw, endpoint, args, maxChars) };
 }
