@@ -1,6 +1,6 @@
 {
   "name": "scrapingrabbit-mcp",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "MCP server and command-line client for the ScrapingRabbit web data API: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Google and SEO data for AI agents.",
   "mcpName": "io.github.scrapingrabbit/scrapingrabbit-mcp",
   "type": "module",
@@ -17,6 +17,8 @@
   "scripts": {
     "generate": "node scripts/generate.mjs",
     "build": "tsc && node -e \"for (const f of ['dist/index.js', 'dist/cli.js']) require('fs').chmodSync(f, 0o755)\"",
+    "build:cli": "node scripts/build-cli-package.mjs",
+    "test:cli-package": "node scripts/test-cli-package.mjs",
     "test": "node scripts/test.mjs && node scripts/test-shorten.mjs && node scripts/test-cli.mjs && node scripts/test-tools.mjs && node scripts/test-key.mjs",
     "prepare": "npm run build",
     "prepublishOnly": "npm run generate && npm run build && npm test"

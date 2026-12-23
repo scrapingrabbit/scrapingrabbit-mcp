@@ -12,7 +12,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 
 import { MAX_RESPONSE_CHARS } from "../dist/call.js";
 import { endpoints } from "../dist/endpoints.generated.js";
-import { findEndpoints } from "../dist/search.js";
+import { findEndpoints } from "../dist/find.js";
 import { ALL, SEARCH, groups } from "../dist/select.js";
 import { listen } from "./listen.mjs";
 

@@ -141,13 +141,14 @@ Where an app has no place for variables, add the argument `--tools tiktok,youtub
 
 ## Command line
 
-The same package installs a `scrapingrabbit` command. It calls the same endpoints as the MCP tools, from the same generated list, and prints JSON.
+The same package installs a `scrapingrabbit` command. It calls the same endpoints as the MCP tools, from the same generated list, and prints JSON. If the command line is all you want, [`scrapingrabbit-cli`](https://www.npmjs.com/package/scrapingrabbit-cli) is the same command as a package without dependencies: `npx -y scrapingrabbit-cli find tiktok comments`.
 
 ```bash
 npm install -g scrapingrabbit-mcp      # or run once: npx -p scrapingrabbit-mcp scrapingrabbit credits
 scrapingrabbit login                   # paste your key at the hidden prompt; it is checked, then saved to ~/.config/scrapingrabbit/config.json (mode 0600)
                                        # prefer the prompt over `login --api-key <key>`, which leaves the key in shell history
 scrapingrabbit credits                 # your balance (free)
+scrapingrabbit find tiktok comments    # the endpoints for a few words (no key needed)
 scrapingrabbit list                    # every endpoint, its cost and parameters
 scrapingrabbit domain_age_checker --help
 ```
@@ -198,6 +199,7 @@ npm install
 npm run generate   # refresh src/endpoints.generated.ts from the live OpenAPI file
 npm run build
 npm test           # end-to-end: runs the server over stdio and the CLI as a process, both against a fake API
+npm run test:cli-package   # builds the scrapingrabbit-cli package, installs it into an empty folder and runs it
 ```
 
 Inside a clone of this repo, `npx scrapingrabbit-mcp` means the clone itself, not the npm package. The repo's `.mcp.json` uses `scrapingrabbit-mcp@latest` so that it always starts the published server.
