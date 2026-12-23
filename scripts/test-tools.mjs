@@ -147,6 +147,39 @@ await test("wrong arguments are refused before any call, with the parameters tha
   assert.match((await call("call_endpoint", { name: "youtube_transcript", arguments: {} })).text, /url \(required\)/);
   assert.equal(seen.length, before);
 });
+await test("a number that lost digits is refused, because the call would be about another video", async () => {
+  const before = seen.length;
+  // JSON.parse has already made ...124000 of the first one, so it cannot be repaired, only refused.
+  for (const id of [7391234567890123456, -9007199254740993, 1e21]) {
+    const answer = await call("call_endpoint", { name: "tiktok_comments", arguments: { video_id: id } });
+    assert.equal(answer.isError, true, String(id));
+    assert.match(answer.text, /video_id.*in quotes.*Nothing was called/);
+  }
+  assert.equal(seen.length, before);
+  await call("call_endpoint", { name: "tiktok_comments", arguments: { video_id: "7391234567890123456" } });
+  assert.equal(seen.at(-1).url.searchParams.get("video_id"), "7391234567890123456");
+});
+await test("parameters outside of arguments are refused, not dropped", async () => {
+  const before = seen.length;
+  for (const input of [
+    { name: "github_trending", language: "python" },
+    { name: "github_trending", parameters: { language: "python" } },
+    { name: "youtube_transcript", arguments: { url: VIDEO }, language: "de" },
+  ]) {
+    const answer = await call("call_endpoint", input);
+    assert.equal(answer.isError, true, JSON.stringify(input));
+    assert.match(answer.text, /belong in "arguments"/);
+  }
+  assert.equal(seen.length, before);
+});
+await test("a refusal stays short, whatever was sent", async () => {
+  const long = "x".repeat(500_000);
+  for (const input of [{ name: "youtube_transcript", arguments: { [long]: "1" } }, { name: "youtube_transcript", [long]: "1" }, { name: long }]) {
+    const answer = await call("call_endpoint", input);
+    assert.equal(answer.isError, true);
+    assert.ok(answer.text.length < 2_000, `${answer.text.length} characters`);
+  }
+});
 await test("a refusal and a long answer look the same as from the endpoint's own tool", async () => {
   const direct = await connect("youtube_transcript");
   for (const id of ["missing0000", "long0000000"]) {

@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { type Endpoint, endpoints } from "./endpoints.generated.js";
 import { groups } from "./select.js";
+import { firstUnits } from "./shorten.js";
 
 const MAX_RESULTS = 10;
 /** Words that say nothing about which endpoint is meant. */
@@ -39,9 +40,22 @@ const failure = (message: string) => ({ ...text(message), isError: true });
 const byName = new Map(endpoints.map((endpoint) => [endpoint.name, endpoint]));
 const unknownEndpoint = (name: string) => failure(`Unknown endpoint: ${name}. Nothing was called. Use find_endpoints to get the exact name.`);
 
-/** What is wrong with the arguments, or null. The rules are the ones of the endpoint's own tool, and unknown names are refused too: a misspelled parameter would be a paid call with the wrong answer. */
-function problemWith(shape: Record<string, z.ZodTypeAny>, args: Record<string, unknown>): string | null {
-  const checked = z.strictObject(shape).safeParse(args);
+type Values = Record<string, string | number | boolean>;
+
+/** Every parameter is a text in the URL, so 2 and "2" are the same. */
+const asText = (given: Values) => Object.fromEntries(Object.entries(given).map(([name, value]) => [name, String(value)]));
+/** The caller's own words in a refusal, cut so that they cannot fill the context. */
+const brief = (text: string) => (text.length > 300 ? `${firstUnits(text, 300)}...` : text);
+
+/**
+ * What is wrong with the arguments, or null. The rules are the ones of the endpoint's own tool. Two more things would be
+ * a paid call with the wrong answer: a parameter name that does not exist, and a long id sent as a number, which has
+ * lost its last digits before it gets here (7391234567890123456 arrives as 7391234567890124000).
+ */
+function problemWith(shape: Record<string, z.ZodTypeAny>, given: Values): string | null {
+  const rounded = Object.keys(given).filter((name) => Number.isInteger(given[name]) && !Number.isSafeInteger(given[name]));
+  if (rounded.length > 0) return `${rounded.join(", ")}: this number is too long to arrive exactly. Send it as text, in quotes`;
+  const checked = z.strictObject(shape).safeParse(asText(given));
   if (checked.success) return null;
   return checked.error.issues.map((issue) => `${issue.path.length > 0 ? `${issue.path.join(".")}: ` : ""}${issue.message}`).join("; ");
 }
@@ -92,23 +106,25 @@ export function registerSearchTools(server: McpServer, inputShape: (endpoint: En
     {
       title: "Call an endpoint",
       description: "Call one endpoint and get its JSON answer. A successful call costs the credits that describe_endpoint shows; a failed call is free. Every endpoint only reads public data.",
-      inputSchema: {
-        name,
-        arguments: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional().describe('The parameters from describe_endpoint, for example {"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}.'),
-      },
+      // Strict, so that a parameter next to "arguments" is refused. It would be dropped without a word otherwise.
+      inputSchema: z.strictObject(
+        {
+          name,
+          arguments: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional().describe('The parameters from describe_endpoint, for example {"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}. Send long ids as text.'),
+        },
+        { error: (issue) => (issue.code === "unrecognized_keys" ? 'Only "name" and "arguments" go here. The endpoint\'s parameters belong in "arguments". Nothing was called.' : undefined) },
+      ),
       annotations,
     },
     async ({ name, arguments: given = {} }) => {
       const endpoint = byName.get(name);
       if (!endpoint) return unknownEndpoint(name);
-      // Every parameter is a text in the URL, so 2 and "2" are the same.
-      const args = Object.fromEntries(Object.entries(given).map(([key, value]) => [key, String(value)]));
-      const problem = problemWith(inputShape(endpoint), args);
+      const problem = problemWith(inputShape(endpoint), given);
       if (problem) {
         const allowed = endpoint.params.map((param) => (param.required ? `${param.name} (required)` : param.name)).join(", ") || "none";
-        return failure(`Wrong arguments for ${name}: ${problem}. Nothing was called. Parameters: ${allowed}.`);
+        return failure(`Wrong arguments for ${name}: ${brief(problem)}. Nothing was called. Parameters: ${allowed}.`);
       }
-      return call(endpoint, args);
+      return call(endpoint, asText(given));
     },
   );
 }
