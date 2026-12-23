@@ -2,8 +2,6 @@ import type { Endpoint as FullEndpoint } from "./endpoints.generated.js";
 
 type Endpoint = Pick<FullEndpoint, "path" | "params">;
 
-// The website has a copy of this file (lib/mcp/shorten.ts). A change here belongs there too, and in both tests.
-
 export interface Shortened {
   text: string;
   /** What was left out and how to get it. Missing when the answer fits. */

@@ -2,7 +2,6 @@
 //
 // Answers over the size limit, end to end: the real server over stdio, the MCP client, and a fake API that returns what
 // each test sets. The first text block must stay valid JSON, and the second one must say what was left out.
-// The test cases, from "The shortened answer" down, are the same as in the website's own test (scripts/test-mcp-shorten.mjs).
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 
