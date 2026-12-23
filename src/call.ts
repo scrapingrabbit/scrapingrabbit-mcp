@@ -1,11 +1,13 @@
 import type { Endpoint } from "./endpoints.generated.js";
-import { shorten } from "./shorten.js";
+import { firstUnits, shorten } from "./shorten.js";
 
 export const DEFAULT_API_URL = "https://api.scrapingrabbit.com/v1";
 /** Past the gateway's longest time limit (70 s for slow routes), so the API's own 504 (not charged) arrives first. */
 export const CALL_TIMEOUT_MS = 90_000;
 /** Larger answers (a long transcript) are shortened to this, so one call cannot flood the agent's context. */
 export const MAX_RESPONSE_CHARS = 60_000;
+/** An error message is one or two sentences. A longer one is not ours, such as the page of a proxy in between. */
+const MAX_ERROR_CHARS = 1_000;
 
 /**
  * True for the sample text from a setup guide (YOUR_API_KEY, sr_live_your_key), and for a variable the app did not fill
@@ -61,7 +63,8 @@ export async function callEndpoint(endpoint: Endpoint, args: Record<string, unkn
     // Not JSON: fall through to the status handling below.
   }
   if (!response.ok || body?.success === false) {
-    const reason = body?.message ?? `HTTP ${response.status}`;
+    const message = String(body?.message ?? `HTTP ${response.status}`);
+    const reason = message.length > MAX_ERROR_CHARS ? `${firstUnits(message, MAX_ERROR_CHARS)} [cut]` : message;
     return { ok: false, text: `${body?.code ? `${body.code}: ` : ""}${reason} (failed calls are not charged)` };
   }
   return { ok: true, ...shorten(raw, endpoint, args, maxChars) };
