@@ -1,5 +1,7 @@
 # ScrapingRabbit MCP server
 
+[![Emerging in Awesome AI Agents](https://img.shields.io/badge/Emerging_in-Awesome_AI_Agents-0969da)](https://nipunaranasinghe.github.io/awesome-ai-agents/#emerging?q=ScrapingRabbit%20MCP)
+
 Give your AI agent web data: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Walmart, Google, App Store and SEO data, through the [ScrapingRabbit API](https://scrapingrabbit.com/docs). One tool per API endpoint, so an agent can pick the right one.
 
 - **170+ tools**, generated from the API's own [OpenAPI file](https://scrapingrabbit.com/openapi.json), so they match the live API. New endpoints arrive with each release.
