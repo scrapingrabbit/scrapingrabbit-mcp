@@ -1246,7 +1246,7 @@ export const endpoints: Endpoint[] = [
       {
         "name": "media_type",
         "required": false,
-        "description": "Only ads with this kind of media. Defaults to all.",
+        "description": "Only ads with this kind of media. Meta can file a picture ad as meme; image_and_meme finds both. Defaults to all.",
         "maxLength": null,
         "pattern": null
       }
@@ -1274,7 +1274,7 @@ export const endpoints: Endpoint[] = [
     "path": "/facebook/marketplace/search",
     "group": "facebook",
     "title": "Facebook Marketplace Search API",
-    "description": "Facebook Marketplace listings for a search in a city: title, price, location, photo, listing time and sold or pending status, about 15 a call. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page Facebook shows logged-out visitors (about 15 listings); there is no next page. An unknown city is a 404. Fetched through residential proxies on our side.",
+    "description": "Facebook Marketplace listings for a search in a city: title, price, location, photo, listing time and sold or pending status, 11 to 24 a call. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Only the first page Facebook shows logged-out visitors (11 to 24 listings); there is no next page. seller is null when Facebook leaves it out, which can be the case for a whole page. An unknown city is a 404. Fetched through residential proxies on our side.",
     "credits": 10,
     "params": [
       {
@@ -2560,7 +2560,7 @@ export const endpoints: Endpoint[] = [
     "path": "/google/search",
     "group": "google",
     "title": "Google Search API",
-    "description": "Organic Google results for a query, 10 a page, with title, link, real address (when Google opens the link), domain, displayed link, source, snippet and date, plus People Also Ask questions. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Read through a paid unblocker, so a call can take about 20 seconds. Each page is one call, charged separately.",
+    "description": "Organic Google results for a query, 10 a page, with title, link, real address (when Google opens the link), domain, displayed link, source, snippet and date, plus People Also Ask questions. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. If you need the real address of every result more than Google's own order, use /search/yahoo. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Read through a paid unblocker, so a call can take about 20 seconds. Each page is one call, charged separately.",
     "credits": 25,
     "params": [
       {
@@ -2598,7 +2598,7 @@ export const endpoints: Endpoint[] = [
     "path": "/google/search/light",
     "group": "google",
     "title": "Google Search Light API",
-    "description": "Google's organic web results only, from its lighter results page: position, title, link, resolved_url (the real address, when Google opens the link), domain (null when Google shows only the site's name), source (that name) and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds.",
+    "description": "Google's organic web results only, from its lighter results page: position, title, link, resolved_url (the real address, when Google opens the link), domain (null when Google shows only the site's name), source (that name) and snippet. No ads, answer boxes or related searches. Costs 25 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). resolved_url is the page's real address, or null when Google did not open its link within 2 seconds. Expect it on about a third of the results: Google opens only some links of each page, from almost none to nearly all. link is always Google's own /goto link and opens the page in a browser, so use resolved_url when it is there and link when it is not. /google/goto can resolve a link later, one per call; Google slows down many in a row. The srsltid tracking parameter Google adds to shop links is removed from resolved_url. If you need the real address of every result more than Google's own order, use /search/yahoo. domain comes from the real address when that is known, else from the results page. It is null when Google shows only a name that several addresses share, like Quora or LinkedIn (source then has the name). Each page is one call, charged separately. Read through a paid unblocker, so a call can take about 20 seconds.",
     "credits": 25,
     "params": [
       {
@@ -3332,7 +3332,7 @@ export const endpoints: Endpoint[] = [
     "path": "/linkedin/ad-library/search",
     "group": "linkedin",
     "title": "LinkedIn Ad Library Search API",
-    "description": "Ads from LinkedIn's Ad Library for a keyword or advertiser, 24 a page, with advertiser, format, text, headline and images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send keyword, company or both. Each page is one call, charged separately.",
+    "description": "Ads from LinkedIn's Ad Library for a keyword or advertiser, 24 a page, with advertiser, format, text, headline and images. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send keyword, company or both. LinkedIn's search cuts body at about 120 characters. The ad's page at url has the whole text. A company's list also holds posts by other people and pages that the company pays to promote. advertiser is the name the ad runs under. Each page is one call, charged separately.",
     "credits": 10,
     "params": [
       {
@@ -3345,7 +3345,7 @@ export const endpoints: Endpoint[] = [
       {
         "name": "company",
         "required": false,
-        "description": "The advertiser's name, up to 500 characters.",
+        "description": "The advertiser's name as its LinkedIn page shows it, not the page's link. Up to 500 characters.",
         "maxLength": 500,
         "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
       },
@@ -6415,7 +6415,7 @@ export const endpoints: Endpoint[] = [
       {
         "name": "language",
         "required": false,
-        "description": "Caption language code, such as de or pt-BR. /youtube/transcript/languages lists the codes a video has. A language the video does not have is a 404 that names the ones it has. Without this parameter you get the captions with the code en or, when there are none, other captions the video has.",
+        "description": "Caption language code, such as de or pt-BR. /youtube/transcript/languages lists the codes a video has. A language the video does not have is a 404 that names the ones it has. Without this parameter you get the captions with the code en or, when there are none, other captions the video has; language in the answer says which.",
         "maxLength": 21,
         "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}$"
       },
