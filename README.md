@@ -79,6 +79,26 @@ Gemini CLI sends every tool of a server with each request, and [Google Cloud's r
 
 Since June 18, 2026, free, Google AI Pro and Google AI Ultra accounts use Antigravity CLI instead of Gemini CLI.
 
+### Kiro
+
+[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=scrapingrabbit&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22scrapingrabbit-mcp%22%5D%2C%22env%22%3A%7B%22SCRAPINGRABBIT_API_KEY%22%3A%22%24%7BSCRAPINGRABBIT_API_KEY%7D%22%2C%22SCRAPINGRABBIT_TOOLS%22%3A%22search%22%7D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
+
+Or add this to `~/.kiro/settings/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "scrapingrabbit": {
+      "command": "npx",
+      "args": ["-y", "scrapingrabbit-mcp"],
+      "env": { "SCRAPINGRABBIT_API_KEY": "${SCRAPINGRABBIT_API_KEY}", "SCRAPINGRABBIT_TOOLS": "search" }
+    }
+  }
+}
+```
+
+Set `SCRAPINGRABBIT_API_KEY` in your shell first. Kiro [reads a variable only after you approve it](https://kiro.dev/docs/mcp/configuration/): search its settings for "Mcp Approved Env Vars". `search` loads three small tools that reach every endpoint. To load whole platforms instead, see [Load fewer tools](#load-fewer-tools).
+
 ### Claude Desktop, Cursor (now Grok Build) and Windsurf (now Devin Desktop)
 
 Add this to the app's MCP config and replace `YOUR_API_KEY` with your key. Use only this file in your home folder: a project file ends up in git, and your key with it. The file is `claude_desktop_config.json` for Claude Desktop, `~/.cursor/mcp.json` for Cursor (now Grok Build) and `~/.config/devin/mcp_config.json` for Windsurf (now Devin Desktop).
@@ -201,6 +221,10 @@ npm test           # end-to-end: runs the server over stdio and the CLI as a pro
 ```
 
 Inside a clone of this repo, `npx scrapingrabbit-mcp` means the clone itself, not the npm package. The repo's `.mcp.json` uses `scrapingrabbit-mcp@latest` so that it always starts the published server.
+
+## Support and privacy
+
+Questions and problems: [scrapingrabbit.com/support](https://scrapingrabbit.com/support) or hello@scrapingrabbit.com. What we store about your account and your calls: [privacy policy](https://scrapingrabbit.com/legal/privacy).
 
 ## License
 
