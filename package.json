@@ -1,7 +1,7 @@
 {
   "name": "scrapingrabbit-mcp",
   "version": "0.11.3",
-  "description": "MCP server and command-line client for the ScrapingRabbit web data API: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Google and SEO data for AI agents.",
+  "description": "Web scraping MCP server and command-line client: YouTube transcripts and comments, TikTok, Instagram, LinkedIn, X, Amazon, Google search (SERP), Google Maps and SEO data for AI agents. Uses the ScrapingRabbit API.",
   "mcpName": "io.github.scrapingrabbit/scrapingrabbit-mcp",
   "type": "module",
   "bin": {
@@ -35,9 +35,18 @@
     "instagram",
     "seo",
     "api",
-    "ai-agents"
+    "ai-agents",
+    "scrapingrabbit",
+    "mcp-server",
+    "web-scraping-mcp",
+    "scraper",
+    "google-maps",
+    "serp-api",
+    "linkedin",
+    "amazon",
+    "facebook-ad-library"
   ],
-  "homepage": "https://scrapingrabbit.com/docs",
+  "homepage": "https://scrapingrabbit.com/integrations/mcp",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/scrapingrabbit/scrapingrabbit-mcp.git"
