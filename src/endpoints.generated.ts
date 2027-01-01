@@ -643,6 +643,47 @@ export const endpoints: Endpoint[] = [
     ]
   },
   {
+    "name": "bluesky_feed_posts",
+    "path": "/bluesky/feed/posts",
+    "group": "bluesky",
+    "title": "Bluesky Custom Feed API",
+    "description": "What a Bluesky feed like Discover, or the feed of a trending topic, shows now: up to 50 posts a page with author, text, date, likes, reposts, replies, quotes, images, video and link card. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. A feed that adapts to its reader shows what a visitor without an account sees. An unknown feed is a 404. For the posts of one account use /bluesky/posts.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "A Bluesky feed link like https://bsky.app/profile/<handle>/feed/<id>.",
+        "maxLength": 2000,
+        "pattern": "^https:\\/\\/([wW][wW][wW]\\.)?[bB][sS][kK][yY]\\.[aA][pP][pP]\\/profile\\/[^\\s/?#]+\\/feed\\/[A-Za-z0-9._:~-]{1,512}\\/?([?#]\\S*)?$"
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The cursor from the previous page, sent back unchanged.",
+        "maxLength": 1000,
+        "pattern": "^[\\x21-\\x7e]{1,1000}$"
+      }
+    ]
+  },
+  {
+    "name": "bluesky_popular_feeds",
+    "path": "/bluesky/feeds/popular",
+    "group": "bluesky",
+    "title": "Bluesky Popular Feeds API",
+    "description": "The feeds Bluesky suggests, up to 50 a page, with name, description, avatar, likes, maker and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. It returns the feeds, not their posts: send a feed's url to /bluesky/feed/posts for those.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The cursor from the previous page, sent back unchanged.",
+        "maxLength": 200,
+        "pattern": "^[A-Za-z0-9:._+-]{1,200}$"
+      }
+    ]
+  },
+  {
     "name": "bluesky_post",
     "path": "/bluesky/post",
     "group": "bluesky",
@@ -656,6 +697,78 @@ export const endpoints: Endpoint[] = [
         "description": "A Bluesky post link like https://bsky.app/profile/<handle>/post/<id>.",
         "maxLength": 2000,
         "pattern": "^https?:\\/\\/(www\\.)?bsky\\.app\\/profile\\/[^\\s/?#]+\\/post\\/[A-Za-z0-9._:~-]{1,64}\\/?([?#]\\S*)?$"
+      }
+    ]
+  },
+  {
+    "name": "bluesky_post_likes",
+    "path": "/bluesky/post/likes",
+    "group": "bluesky",
+    "title": "Bluesky Likes API",
+    "description": "The accounts that liked a Bluesky post, up to 50 a page, with the time of the like, handle, display name, bio, avatar, verification, labels and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. Follower counts are not included; /bluesky/profile has them. A deleted or unknown post is a 404.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "A Bluesky post link like https://bsky.app/profile/<handle>/post/<id>.",
+        "maxLength": 2000,
+        "pattern": "^https:\\/\\/([wW][wW][wW]\\.)?[bB][sS][kK][yY]\\.[aA][pP][pP]\\/profile\\/[^\\s/?#]+\\/post\\/[A-Za-z0-9._:~-]{1,64}\\/?([?#]\\S*)?$"
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The cursor from the previous page, sent back unchanged.",
+        "maxLength": 200,
+        "pattern": "^[A-Za-z0-9:._+-]{1,200}$"
+      }
+    ]
+  },
+  {
+    "name": "bluesky_post_quotes",
+    "path": "/bluesky/post/quotes",
+    "group": "bluesky",
+    "title": "Bluesky Quote Posts API",
+    "description": "The posts that quote a Bluesky post, up to 50 a page, with author, text, date, languages, likes, reposts, replies, quotes, images, video and link card. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. A deleted or unknown post is a 404.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "A Bluesky post link like https://bsky.app/profile/<handle>/post/<id>.",
+        "maxLength": 2000,
+        "pattern": "^https:\\/\\/([wW][wW][wW]\\.)?[bB][sS][kK][yY]\\.[aA][pP][pP]\\/profile\\/[^\\s/?#]+\\/post\\/[A-Za-z0-9._:~-]{1,64}\\/?([?#]\\S*)?$"
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The cursor from the previous page, sent back unchanged.",
+        "maxLength": 200,
+        "pattern": "^[A-Za-z0-9:._+-]{1,200}$"
+      }
+    ]
+  },
+  {
+    "name": "bluesky_post_reposts",
+    "path": "/bluesky/post/reposts",
+    "group": "bluesky",
+    "title": "Bluesky Reposts API",
+    "description": "The accounts that reposted a Bluesky post, up to 50 a page, with handle, display name, bio, avatar, verification, labels and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. The time of the repost is not included. Follower counts are not included; /bluesky/profile has them. A deleted or unknown post is a 404.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "A Bluesky post link like https://bsky.app/profile/<handle>/post/<id>.",
+        "maxLength": 2000,
+        "pattern": "^https:\\/\\/([wW][wW][wW]\\.)?[bB][sS][kK][yY]\\.[aA][pP][pP]\\/profile\\/[^\\s/?#]+\\/post\\/[A-Za-z0-9._:~-]{1,64}\\/?([?#]\\S*)?$"
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The cursor from the previous page, sent back unchanged.",
+        "maxLength": 200,
+        "pattern": "^[A-Za-z0-9:._+-]{1,200}$"
       }
     ]
   },
@@ -699,6 +812,70 @@ export const endpoints: Endpoint[] = [
         "pattern": null
       }
     ]
+  },
+  {
+    "name": "bluesky_search",
+    "path": "/bluesky/search",
+    "group": "bluesky",
+    "title": "Bluesky Search API",
+    "description": "Bluesky posts for a search, top or newest first, up to 50 a page, with author, text, date, languages, likes, reposts, replies, quotes, images, video and link card, plus the total count. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. Top posts are one page; sort=latest goes on page after page. A page can hold fewer than 50 and still have a next one: go on until cursor is null. total_results stops at 10,000 (total_capped is then true). On later pages it counts only the older posts, so it gets smaller. A search with no match answers an empty list.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "query",
+        "required": true,
+        "description": "Search words, up to 200 characters.",
+        "maxLength": 200,
+        "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      },
+      {
+        "name": "sort",
+        "required": false,
+        "description": "Top posts or the newest first. Defaults to top.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The cursor from the previous page, sent back unchanged. Only with sort=latest.",
+        "maxLength": 450,
+        "pattern": "^\\d{13}(_[a-z2-7]{13}(\\.[a-z2-7]{13}){0,29})?$"
+      }
+    ]
+  },
+  {
+    "name": "bluesky_search_users",
+    "path": "/bluesky/search/users",
+    "group": "bluesky",
+    "title": "Bluesky User Search API",
+    "description": "Bluesky accounts for a search, up to 50 a page, with handle, display name, bio, avatar, verification, labels and join date. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A page can hold fewer than 50 and still have a next one: go on until cursor is null. Follower counts are not included; /bluesky/profile has them.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "query",
+        "required": true,
+        "description": "Search words, up to 200 characters.",
+        "maxLength": 200,
+        "pattern": "^(?=.*\\S)[^\\x00-\\x1f\\x7f]+$"
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "The cursor from the previous page, sent back unchanged.",
+        "maxLength": 200,
+        "pattern": "^[A-Za-z0-9:._+-]{1,200}$"
+      }
+    ]
+  },
+  {
+    "name": "bluesky_trending",
+    "path": "/bluesky/trending",
+    "group": "bluesky",
+    "title": "Bluesky Trending Topics API",
+    "description": "Up to 25 topics that trend on Bluesky now, with title, description, category, number of posts, start time and a link to the topic's feed. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). It returns the topics, not their posts: send a topic's url to /bluesky/feed/posts for those. status is Bluesky's own word for how a topic moves, like saturating.",
+    "credits": 10,
+    "params": []
   },
   {
     "name": "cosmos_collection",
@@ -1326,13 +1503,13 @@ export const endpoints: Endpoint[] = [
     "path": "/facebook/profile",
     "group": "facebook",
     "title": "Facebook Page Profile API",
-    "description": "A public Facebook page or profile: name, numeric id, bio, followers, people talking about it and profile picture. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Counts are what Facebook shows logged-out visitors. An unknown page is a 404.",
+    "description": "A public Facebook page or profile: name, numeric id, bio, followers, people talking about it and profile picture. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Counts are what Facebook shows logged-out visitors. An unknown page is a 404, and so is a share link that leads to something else, like a post, a group or a reel.",
     "credits": 10,
     "params": [
       {
         "name": "username",
         "required": true,
-        "description": "A Facebook page name like NASA (a leading @ is fine), or a facebook.com page or profile link (profile.php?id= links work too).",
+        "description": "A Facebook page name like NASA (a leading @ is fine), a facebook.com page or profile link (profile.php?id= links work too), or the link that Share copies on a page or profile (facebook.com/share/<code>/).",
         "maxLength": 300,
         "pattern": null
       }
@@ -1512,7 +1689,7 @@ export const endpoints: Endpoint[] = [
     "path": "/google/ads-transparency/ad",
     "group": "google",
     "title": "Google Ads Transparency Ad API",
-    "description": "One ad from the Google Ads Transparency Center: advertiser, format, last shown, regions shown and every variation with its image. Get both ids from the ads endpoint. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged).",
+    "description": "One ad from the Google Ads Transparency Center: advertiser, format, last shown, regions shown and every variation with its image. Get both ids from the ads endpoint. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). With text=true each variation of a text ad also has text (an object with headline, description, display_url and source) and text_status: read, unreadable (nothing we could read safely, for example another script than Latin) or not_checked (not in time, or its picture did not load). text is null unless text_status is read; display_url can be null for a read one too. A call with text=true is charged like any other, also when some or all are unreadable. If words were read but more than half of the first 40 variations are not_checked, the answer is free. If none could be read and some are not_checked, the call fails and is not charged. Send calls with text=true one after the other: a second one at the same time can be refused (429, not charged) until the first is done. The words of the first 40 variations are read. Any after them stay not_checked, also when you ask again.",
     "credits": 10,
     "params": [
       {
@@ -1528,6 +1705,13 @@ export const endpoints: Endpoint[] = [
         "description": "The ad's creative id, like CR08484288644310368257 (from the ads endpoint).",
         "maxLength": 27,
         "pattern": "^CR\\d{15,25}$"
+      },
+      {
+        "name": "text",
+        "required": false,
+        "description": "true to add the words of each variation of a text ad: headline, description and display_url. Slower: the words are read from the ad's picture.",
+        "maxLength": null,
+        "pattern": null
       }
     ]
   },
@@ -1536,7 +1720,7 @@ export const endpoints: Endpoint[] = [
     "path": "/google/ads-transparency/ads",
     "group": "google",
     "title": "Google Ads Transparency Ads API",
-    "description": "Ads from the Google Ads Transparency Center for an advertiser or a domain, 40 per page: advertiser, creative id, format, first and last shown. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send advertiser_id or domain. Each page is one call, charged separately.",
+    "description": "Ads from the Google Ads Transparency Center for an advertiser or a domain, 40 per page: advertiser, format, first and last shown, and with text=true the words of text ads. Costs 10 credits per successful call. Time limit: 70 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Send advertiser_id or domain. With text=true each text ad also has text (an object with headline, description, display_url and source) and text_status: read, unreadable (nothing we could read safely, for example another script than Latin) or not_checked (not in time, or its picture did not load). text is null unless text_status is read; display_url can be null for a read one too. A call with text=true is charged like any other, also when some or all are unreadable. If words were read but more than half of the text ads are not_checked, the answer is free. If none could be read and some are not_checked, the call fails and is not charged. Send calls with text=true one after the other: a second one at the same time can be refused (429, not charged) until the first is done. Each page is one call, charged separately.",
     "credits": 10,
     "params": [
       {
@@ -1564,6 +1748,34 @@ export const endpoints: Endpoint[] = [
         "name": "format",
         "required": false,
         "description": "text, image or video.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "platform",
+        "required": false,
+        "description": "Only ads shown on one Google service: play, maps, search, shopping or youtube.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "start_date",
+        "required": false,
+        "description": "Only ads shown from this day on, YYYY-MM-DD. Send it with end_date.",
+        "maxLength": 10,
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      {
+        "name": "end_date",
+        "required": false,
+        "description": "Only ads shown up to this day, YYYY-MM-DD. Send it with start_date.",
+        "maxLength": 10,
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      {
+        "name": "text",
+        "required": false,
+        "description": "true to add the words of each text ad: headline, description and display_url. Slower: the words are read from the ad's picture.",
         "maxLength": null,
         "pattern": null
       },
@@ -1638,6 +1850,20 @@ export const endpoints: Endpoint[] = [
         "description": "Start of a search. Type a word or phrase. Add a trailing space to see what usually comes next.",
         "maxLength": 300,
         "pattern": null
+      },
+      {
+        "name": "country",
+        "required": false,
+        "description": "Two-letter country code, for example us. Defaults to us.",
+        "maxLength": 2,
+        "pattern": "^[A-Za-z]{2}$"
+      },
+      {
+        "name": "language",
+        "required": false,
+        "description": "Language code like en or en-US. Defaults to en.",
+        "maxLength": 5,
+        "pattern": "^[a-z]{2}(-[A-Za-z]{2})?$"
       }
     ]
   },
@@ -1968,7 +2194,7 @@ export const endpoints: Endpoint[] = [
     "path": "/google/maps",
     "group": "google",
     "title": "Google Maps Search API",
-    "description": "Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the place in the search, such as coffee in austin tx, so that every page is about the same area. Phone numbers and websites appear only where the business published them.",
+    "description": "Find local businesses with their ratings, phone numbers and websites. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Name the place in the search, such as coffee in austin tx, or send a point on the map with ll, so that every page is about the same area. Phone numbers and websites appear only where the business published them.",
     "credits": 10,
     "params": [
       {
@@ -1984,6 +2210,27 @@ export const endpoints: Endpoint[] = [
         "description": "Page of results, 1 to 10, around 20 businesses each. Defaults to 1. Read on while has_more is true: a page past the last one is empty and still charged. Each page is one call, charged separately.",
         "maxLength": 2,
         "pattern": "^([1-9]|10)$"
+      },
+      {
+        "name": "ll",
+        "required": false,
+        "description": "Center of the map to search around, as in the address of a Google Maps page: @latitude,longitude,zoom, for example @40.7455,-74.0083,14z. The zoom is 3 to 21 and defaults to 14.",
+        "maxLength": 60,
+        "pattern": "^@?-?(?:[0-8]?\\d(?:\\.\\d+)?|90(?:\\.0+)?),-?(?:(?:1[0-7]\\d|\\d{1,2})(?:\\.\\d+)?|180(?:\\.0+)?)(?:,(?:[3-9]|1\\d|2[01])(?:\\.\\d+)?z)?$"
+      },
+      {
+        "name": "country",
+        "required": false,
+        "description": "Two-letter country code, for example us. Defaults to us.",
+        "maxLength": 2,
+        "pattern": "^[A-Za-z]{2}$"
+      },
+      {
+        "name": "language",
+        "required": false,
+        "description": "Language of the answer, such as the business categories: a code like fr or pt-BR. Defaults to en.",
+        "maxLength": 5,
+        "pattern": "^[a-z]{2}(-[A-Za-z]{2})?$"
       }
     ]
   },
@@ -2058,8 +2305,8 @@ export const endpoints: Endpoint[] = [
         "name": "next_page_token",
         "required": false,
         "description": "The next_page_token from the previous page's response.",
-        "maxLength": 2000,
-        "pattern": "^[A-Za-z0-9_+/=-]{8,2000}$"
+        "maxLength": 6000,
+        "pattern": "^[A-Za-z0-9_+/=-]{8,6000}$"
       },
       {
         "name": "language",
@@ -2181,6 +2428,20 @@ export const endpoints: Endpoint[] = [
         "description": "Topic or company. A topic, company or person, up to 150 characters. Add when:7d for the last 7 days, or \"quotes\" for an exact phrase.",
         "maxLength": 300,
         "pattern": null
+      },
+      {
+        "name": "country",
+        "required": false,
+        "description": "Two-letter country code, for example de. Defaults to us. Any other country also needs its language.",
+        "maxLength": 2,
+        "pattern": "^[A-Za-z]{2}$"
+      },
+      {
+        "name": "language",
+        "required": false,
+        "description": "Language of the country's own Google News, for example de for Germany. For a language it does not have, Google may show US news.",
+        "maxLength": 5,
+        "pattern": "^[a-z]{2}(-[A-Za-z]{2})?$"
       }
     ]
   },
@@ -2691,15 +2952,71 @@ export const endpoints: Endpoint[] = [
     "path": "/google/trends",
     "group": "google",
     "title": "Google Trends API",
-    "description": "See how interest in a search term moved over the past year. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative on a 0 to 100 scale, where 100 is the term's own peak. They are not search counts. Very rare terms may have too little data to chart.",
+    "description": "Google Trends interest for one to five search terms, over time or by region, and the searches related to a term. Filter by country, period and category. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Values are relative, not search counts. Over time (TIMESERIES), 100 is the highest point among all terms you send. For one term by region (GEO_MAP_0), 100 is the region with the largest share of searches. When you compare terms by region (GEO_MAP), each value is the term's share within that region, in percent. In RELATED_QUERIES, top goes from 0 to 100 and rising is the growth in percent. Above 5,000 percent, extracted_value says Breakout and value still has the number. Values from two calls have two scales. To compare terms, send them in one call. Very rare terms may have too little data: the list is then empty.",
     "credits": 10,
     "params": [
       {
         "name": "query",
         "required": true,
-        "description": "Search term. Type one search term.",
+        "description": "Search term. One term of 2 or more characters, or up to 5 terms with commas between them to compare them. A term has at most 100 characters: letters, numbers, spaces and . ' & + - _ ? # @",
         "maxLength": 300,
         "pattern": null
+      },
+      {
+        "name": "data_type",
+        "required": false,
+        "description": "TIMESERIES is interest over time, GEO_MAP_0 is one term by region, GEO_MAP compares 2 to 5 terms by region, RELATED_QUERIES lists the most common and the fastest growing searches around one term.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "date",
+        "required": false,
+        "description": "Period: now 1-H, now 4-H, now 1-d, now 7-d, today 1-m, today 3-m, today 12-m, today 5-y, all, or two days like 2026-01-01 2026-06-30. Defaults to today 12-m.",
+        "maxLength": 21,
+        "pattern": "^(now 1-H|now 4-H|now 1-d|now 7-d|today 1-m|today 3-m|today 12-m|today 5-y|all|\\d{4}-\\d{2}-\\d{2} \\d{4}-\\d{2}-\\d{2})$"
+      },
+      {
+        "name": "geo",
+        "required": false,
+        "description": "Where people searched: a country like US or a state like US-CA. Leave it out for the whole world.",
+        "maxLength": 6,
+        "pattern": "^[A-Za-z]{2}(-[A-Za-z0-9]{1,3})?$"
+      },
+      {
+        "name": "region",
+        "required": false,
+        "description": "How fine the regions are, for GEO_MAP and GEO_MAP_0. DMA is US TV markets and needs geo=US or a US state.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "gprop",
+        "required": false,
+        "description": "Searches on another Google service: images, news, froogle (Shopping) or youtube. Leave it out for web search.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "cat",
+        "required": false,
+        "description": "Google Trends category number, for example 71 for food and drink. Defaults to 0, all categories.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "tz",
+        "required": false,
+        "description": "Time zone as minutes, the way Google Trends writes it: 300 is UTC-5. Defaults to 0.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "language",
+        "required": false,
+        "description": "Language code like en or en-US. Defaults to en.",
+        "maxLength": 5,
+        "pattern": "^[a-z]{2}(-[A-Za-z]{2})?$"
       }
     ]
   },
@@ -4182,7 +4499,7 @@ export const endpoints: Endpoint[] = [
     "path": "/shopify/products",
     "group": "shopify",
     "title": "Shopify Store Products API",
-    "description": "Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A price is null when the store sends none. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read.",
+    "description": "Products of a Shopify store from its public product feed: title, vendor, type, tags, price range, availability, dates, images, options and variants with SKU, price and compare-at price. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Each page is one call, charged separately. A price is null when the store sends none. An unknown collection is a 404, which is not charged. /shopify/collections lists a store's collections. A site without a public product feed (not a Shopify store, or a store that switched the feed off) is a 404 or a 502 UPSTREAM_ERROR, depending on what the site answers; a store that blocks us is a 502. None of them is charged. Fetched through US residential exits on our side; the store's own domain is the only site read.",
     "credits": 10,
     "params": [
       {
@@ -4190,6 +4507,13 @@ export const endpoints: Endpoint[] = [
         "required": true,
         "description": "A Shopify store's domain like allbirds.com (a link to it works too). IP addresses and ports are refused.",
         "maxLength": 300,
+        "pattern": null
+      },
+      {
+        "name": "collection",
+        "required": false,
+        "description": "Only the products of this collection: its handle (the part after /collections/ in its link), or that link on the same store.",
+        "maxLength": 2500,
         "pattern": null
       },
       {
@@ -4690,6 +5014,57 @@ export const endpoints: Endpoint[] = [
     ]
   },
   {
+    "name": "threads_tag",
+    "path": "/threads/tag",
+    "group": "threads",
+    "title": "Threads Hashtag API",
+    "description": "A tag on Threads: how many threads it has in all and recently, and about 20 of them with author, text, time, likes, replies, reposts, quotes, images, videos and links. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Threads rounds both numbers (48M comes back as 48000000), and they are null when it shows none. Threads shows visitors without an account one page of a tag, so there is no next page. An unknown tag is a 404. For posts that hold a word or phrase use /threads/search.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "tag",
+        "required": true,
+        "description": "One word like photography (a leading # is fine), or a threads.com/tag/<name> link.",
+        "maxLength": 1000,
+        "pattern": "^(#?[^\\s#/?%.\\x00-\\x1f\\x7f]{1,100}|https:\\/\\/([wW][wW][wW]\\.)?[tT][hH][rR][eE][aA][dD][sS]\\.([cC][oO][mM]|[nN][eE][tT])\\/tag\\/[^\\s/?#]+\\/?([?#]\\S*)?)$"
+      }
+    ]
+  },
+  {
+    "name": "threads_user_media",
+    "path": "/threads/user/media",
+    "group": "threads",
+    "title": "Threads Media API",
+    "description": "The latest posts of a public Threads account that hold photos or videos (about 15 to 25), with image and video links, text, time, likes, replies, reposts and quotes, plus the profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Image and video links are Threads' own and expire after a while. Threads shows visitors without an account only the latest ones, so there is no next page. A private account returns the profile with no posts. An unknown account is a 404.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "username",
+        "required": true,
+        "description": "A Threads username like zuck (a leading @ is fine), or a threads.com profile link.",
+        "maxLength": 200,
+        "pattern": "^(@?[A-Za-z0-9._]{1,30}|https:\\/\\/([wW][wW][wW]\\.)?[tT][hH][rR][eE][aA][dD][sS]\\.([cC][oO][mM]|[nN][eE][tT])\\/@?[A-Za-z0-9._]{1,30}([/?#]\\S*)?)$"
+      }
+    ]
+  },
+  {
+    "name": "threads_user_replies",
+    "path": "/threads/user/replies",
+    "group": "threads",
+    "title": "Threads User Replies API",
+    "description": "The latest replies a public Threads account wrote (about 15), each with the post it answers, text, time, likes, replies, reposts, quotes, images, videos and links, plus the profile. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). The replies are in posts; replying_to holds the post each one answers, or null when Threads does not show it. For the replies to one post use /threads/post. Threads shows visitors without an account only the latest ones, so there is no next page. A private account returns the profile with no posts. An unknown account is a 404.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "username",
+        "required": true,
+        "description": "A Threads username like zuck (a leading @ is fine), or a threads.com profile link.",
+        "maxLength": 200,
+        "pattern": "^(@?[A-Za-z0-9._]{1,30}|https:\\/\\/([wW][wW][wW]\\.)?[tT][hH][rR][eE][aA][dD][sS]\\.([cC][oO][mM]|[nN][eE][tT])\\/@?[A-Za-z0-9._]{1,30}([/?#]\\S*)?)$"
+      }
+    ]
+  },
+  {
     "name": "tiktok_ads_advertisers",
     "path": "/tiktok/ads/advertisers",
     "group": "tiktok",
@@ -5156,6 +5531,47 @@ export const endpoints: Endpoint[] = [
     ]
   },
   {
+    "name": "twitch_categories",
+    "path": "/twitch/categories",
+    "group": "twitch",
+    "title": "Twitch Top Categories API",
+    "description": "The Twitch categories (games and topics) with the most viewers now, with name, viewers, live channels, followers, tags, box art and link. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100, sometimes fewer than you ask for. has_more says whether Twitch has more. It returns the categories, not their streams: /twitch/category has those.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Categories to return, 1 to 100. Defaults to 30.",
+        "maxLength": null,
+        "pattern": null
+      }
+    ]
+  },
+  {
+    "name": "twitch_category",
+    "path": "/twitch/category",
+    "group": "twitch",
+    "title": "Twitch Category Streams API",
+    "description": "A Twitch category (a game or a topic like Just Chatting) with its viewers, live channels, followers, tags and box art, and its live streams, most viewers first, with title, viewers, start time, language, tags, preview and channel. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100, sometimes fewer than you ask for. has_more says whether Twitch has more. An unknown category is a 404.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "category",
+        "required": true,
+        "description": "The category's name like Just Chatting, or a twitch.tv/directory/category/<slug> link.",
+        "maxLength": 300,
+        "pattern": "^((?![hH][tT][tT][pP][sS]?:)(?=.*\\S)[^\\x00-\\x1f\\x7f]{1,100}|https:\\/\\/([wW][wW][wW]\\.|[mM]\\.)?[tT][wW][iI][tT][cC][hH]\\.[tT][vV]\\/directory\\/category\\/[^\\s/?#]{1,100}\\/?([?#]\\S*)?)$"
+      },
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Streams to return, 1 to 100. Defaults to 30.",
+        "maxLength": null,
+        "pattern": null
+      }
+    ]
+  },
+  {
     "name": "twitch_channel",
     "path": "/twitch/channel",
     "group": "twitch",
@@ -5190,6 +5606,37 @@ export const endpoints: Endpoint[] = [
     ]
   },
   {
+    "name": "twitch_clips",
+    "path": "/twitch/clips",
+    "group": "twitch",
+    "title": "Twitch Top Clips API",
+    "description": "A Twitch channel's most viewed clips of the last day, week, month or all time, with title, views, length, date, language, game, thumbnail, who clipped it and the video it came from. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). Twitch gives no further pages: one call returns up to 100, sometimes fewer than you ask for. has_more says whether Twitch has more. url and embed_url play the clip on Twitch; there is no link to the video file. A channel without clips in the period answers an empty list. An unknown channel is a 404.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "username",
+        "required": true,
+        "description": "A Twitch login, 1 to 25 letters, digits or underscores (a leading @ is fine).",
+        "maxLength": 26,
+        "pattern": "^@?[A-Za-z0-9_]{1,25}$"
+      },
+      {
+        "name": "period",
+        "required": false,
+        "description": "Clips from the last day, week, month, or all time. Defaults to week.",
+        "maxLength": null,
+        "pattern": null
+      },
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Clips to return, 1 to 100. Defaults to 30.",
+        "maxLength": null,
+        "pattern": null
+      }
+    ]
+  },
+  {
     "name": "twitch_schedule",
     "path": "/twitch/schedule",
     "group": "twitch",
@@ -5203,6 +5650,23 @@ export const endpoints: Endpoint[] = [
         "description": "A Twitch login, 1 to 25 letters, digits or underscores (a leading @ is fine).",
         "maxLength": 26,
         "pattern": "^@?[A-Za-z0-9_]{1,25}$"
+      }
+    ]
+  },
+  {
+    "name": "twitch_video",
+    "path": "/twitch/video",
+    "group": "twitch",
+    "title": "Twitch VOD API",
+    "description": "One Twitch past broadcast, highlight or upload: title, description, date, length, views, language, type, game, thumbnail and channel. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). No transcript and no link to the video file. An unknown or deleted video is a 404. Twitch deletes past broadcasts after some time. /twitch/videos lists the ones a channel has now.",
+    "credits": 10,
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "A Twitch video link like https://www.twitch.tv/videos/<id>, or the video id.",
+        "maxLength": 300,
+        "pattern": "^(\\d{1,15}|https:\\/\\/([wW][wW][wW]\\.|[mM]\\.)?[tT][wW][iI][tT][cC][hH]\\.[tT][vV]\\/videos\\/\\d{1,15}\\/?([?#]\\S*)?)$"
       }
     ]
   },
@@ -5414,7 +5878,7 @@ export const endpoints: Endpoint[] = [
       {
         "name": "seller",
         "required": true,
-        "description": "A Vinted member id like 149089468, or a profile link like https://www.vinted.fr/member/149089468-name.",
+        "description": "A Vinted member id like 169150633, or a profile link like https://www.vinted.fr/member/169150633-name.",
         "maxLength": 300,
         "pattern": null
       },
@@ -5438,7 +5902,7 @@ export const endpoints: Endpoint[] = [
       {
         "name": "seller",
         "required": true,
-        "description": "A Vinted member id like 149089468, or a profile link like https://www.vinted.fr/member/149089468-name.",
+        "description": "A Vinted member id like 169150633, or a profile link like https://www.vinted.fr/member/169150633-name.",
         "maxLength": 300,
         "pattern": null
       },
@@ -5999,7 +6463,7 @@ export const endpoints: Endpoint[] = [
       {
         "name": "channel_id",
         "required": false,
-        "description": "The channel's @handle or UC... id, or a youtube.com/@handle or /channel/ link.",
+        "description": "The channel's @handle or UC... id, or a youtube.com/@handle, /channel/ or /user/ link.",
         "maxLength": 300,
         "pattern": null
       },
@@ -6023,7 +6487,7 @@ export const endpoints: Endpoint[] = [
       {
         "name": "channel_id",
         "required": false,
-        "description": "The channel's @handle or UC... id, or a youtube.com/@handle or /channel/ link.",
+        "description": "The channel's @handle or UC... id, or a youtube.com/@handle, /channel/ or /user/ link.",
         "maxLength": 300,
         "pattern": null
       },
@@ -6047,7 +6511,7 @@ export const endpoints: Endpoint[] = [
       {
         "name": "channel_id",
         "required": false,
-        "description": "The channel's @handle or UC... id, or a youtube.com/@handle or /channel/ link.",
+        "description": "The channel's @handle or UC... id, or a youtube.com/@handle, /channel/ or /user/ link.",
         "maxLength": 300,
         "pattern": null
       },
@@ -6078,7 +6542,7 @@ export const endpoints: Endpoint[] = [
       {
         "name": "channel_id",
         "required": false,
-        "description": "The channel's @handle or UC... id, or a youtube.com/@handle or /channel/ link.",
+        "description": "The channel's @handle or UC... id, or a youtube.com/@handle, /channel/ or /user/ link.",
         "maxLength": 300,
         "pattern": null
       },
@@ -6127,7 +6591,7 @@ export const endpoints: Endpoint[] = [
     "path": "/youtube/comments",
     "group": "youtube",
     "title": "YouTube Comments API",
-    "description": "Read the top comments of any YouTube video with likes and replies. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A video with comments turned off gives an error that says so. The API does not charge for it.",
+    "description": "Read the top comments of any YouTube video with likes and reply counts. Costs 10 credits per successful call. Time limit: 30 seconds (504 UPSTREAM_TIMEOUT after that, not charged). A video with comments turned off gives an error that says so. The API does not charge for it.",
     "credits": 10,
     "params": [
       {
@@ -6141,7 +6605,7 @@ export const endpoints: Endpoint[] = [
         "name": "next_page_token",
         "required": false,
         "description": "Get the next page of comments. Pass the pagination.next_page_token from the previous answer, unchanged. Each page is one call.",
-        "maxLength": 1500,
+        "maxLength": 6000,
         "pattern": "^[A-Za-z0-9_\\-%=.]+$"
       }
     ]
