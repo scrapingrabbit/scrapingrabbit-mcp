@@ -1,6 +1,6 @@
 {
   "name": "scrapingrabbit-mcp",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "Web scraping MCP server and command-line client: YouTube transcripts and comments, TikTok, Instagram, LinkedIn, X, Amazon, Google search (SERP), Google Maps and SEO data for AI agents. Uses the ScrapingRabbit API.",
   "mcpName": "io.github.scrapingrabbit/scrapingrabbit-mcp",
   "type": "module",
