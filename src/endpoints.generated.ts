@@ -2463,7 +2463,7 @@ export const endpoints: Endpoint[] = [
       {
         "name": "language",
         "required": false,
-        "description": "Two-letter language code. Defaults to en.",
+        "description": "Two-letter language code. Defaults to en. Google has the abstract, claims and description in English and in the languages the patent was published in. With another language these fields can be empty.",
         "maxLength": 2,
         "pattern": "^[A-Za-z]{2}$"
       }
