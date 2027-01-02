@@ -99,9 +99,17 @@ Or add this to `~/.kiro/settings/mcp.json`:
 
 Set `SCRAPINGRABBIT_API_KEY` in your shell first. Kiro [reads a variable only after you approve it](https://kiro.dev/docs/mcp/configuration/): search its settings for "Mcp Approved Env Vars". `search` loads three small tools that reach every endpoint. To load whole platforms instead, see [Load fewer tools](#load-fewer-tools).
 
-### Claude Desktop, Cursor (now Grok Build) and Windsurf (now Devin Desktop)
+### Claude Desktop
 
-Add this to the app's MCP config and replace `YOUR_API_KEY` with your key. Use only this file in your home folder: a project file ends up in git, and your key with it. The file is `claude_desktop_config.json` for Claude Desktop, `~/.cursor/mcp.json` for Cursor (now Grok Build) and `~/.config/devin/mcp_config.json` for Windsurf (now Devin Desktop).
+1. Download [scrapingrabbit.mcpb](https://github.com/scrapingrabbit/scrapingrabbit-mcp/releases/latest/download/scrapingrabbit.mcpb).
+2. Open it with a double-click. Claude shows what it installs.
+3. Click Install and paste your API key.
+
+You need no Node.js and no config file, and Claude keeps the key in its secure storage instead of a text file. It starts with three small search tools that reach every endpoint. To load whole platforms instead, name them in the extension's settings, for example `youtube,tiktok`.
+
+### Cursor (now Grok Build) and Windsurf (now Devin Desktop)
+
+Add this to the app's MCP config and replace `YOUR_API_KEY` with your key. Use only this file in your home folder: a project file ends up in git, and your key with it. The file is `~/.cursor/mcp.json` for Cursor (now Grok Build) and `~/.config/devin/mcp_config.json` for Windsurf (now Devin Desktop).
 
 ```json
 {
