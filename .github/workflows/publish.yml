@@ -141,10 +141,41 @@ jobs:
       id-token: write
       contents: read
 
+  # The extension file for Claude Desktop, attached to the version's GitHub release. The README links to
+  # releases/latest/download/scrapingrabbit.mcpb, so every version needs one. The publishing jobs do not wait for it.
+  extension:
+    needs: [regenerate, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.regenerate.outputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build:mcpb
+      - run: npm run test:mcpb
+      - name: Attach it to the release
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --latest --title "${TAG#v}" --notes "For Claude Desktop: download scrapingrabbit.mcpb and open it with a double-click. For all other apps: https://github.com/$GH_REPO#install"
+          fi
+          gh release upload "$TAG" scrapingrabbit.mcpb --clobber
+
   # A scheduled run that fails opens one issue, or comments on it if it is still open. The next scheduled or manual run
   # that passes closes it. The issue is assigned because GitHub notifies assignees, but not people who do not watch the repo.
   alert:
-    needs: [regenerate, publish, registry]
+    needs: [regenerate, publish, registry, extension]
     if: ${{ always() && github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -157,7 +188,7 @@ jobs:
       ASSIGNEE: pushkarsingh32
       EVENT: ${{ github.event_name }}
       FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
-      JOBS: "regenerate ${{ needs.regenerate.result }}, publish ${{ needs.publish.result }}, registry ${{ needs.registry.result }}"
+      JOBS: "regenerate ${{ needs.regenerate.result }}, publish ${{ needs.publish.result }}, registry ${{ needs.registry.result }}, extension ${{ needs.extension.result }}"
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Open, update or close the failure issue
